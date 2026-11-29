@@ -78,3 +78,14 @@
     background-size: contain;
     color: var(--idb-color-on-surface-variant);
 }
+
+.fa-circle-exclamation-o {
+    display: inline-block;
+    width: 1.5rem;
+    height: 1.5rem;
+    background-image: $circleExclamationIcon;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    color: var(--idb-color-error-status);
+}

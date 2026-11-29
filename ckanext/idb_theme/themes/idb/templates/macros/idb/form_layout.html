@@ -321,7 +321,7 @@ max_size - maximum file size, in MB
         {%- set state = "error" if field_errors else ("success" if current else "") -%}
         <div class="image-dropzone__status" data-image-dropzone-status data-state="{{ state }}" role="status" aria-live="polite"{% if not state %} hidden{% endif %}>
             <span class="image-dropzone__status-icon image-dropzone__status-icon--file" aria-hidden="true">{{ h.snippet("svg/info.svg") }}</span>
-            <span class="image-dropzone__status-icon image-dropzone__status-icon--error" aria-hidden="true">{{ ui.icon("circle-exclamation") }}</span>
+            <span class="image-dropzone__status-icon image-dropzone__status-icon--error" aria-hidden="true">{{ ui.icon("circle-exclamation-o") }}</span>
             <span class="image-dropzone__status-text" data-image-dropzone-text>
                 {{- field_errors | join(", ") if field_errors else current.split("/")[-1] -}}
             </span>
