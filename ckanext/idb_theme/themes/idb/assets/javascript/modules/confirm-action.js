@@ -55,6 +55,7 @@ this.ckan.module('confirm-action', function (jQuery) {
         title: this.options.title,
         confirmText: this.options.confirmText,
         cancelText: this.options.cancelText,
+        type: this.options.type,
         onConfirm: () => {
           this.performAction();
         },

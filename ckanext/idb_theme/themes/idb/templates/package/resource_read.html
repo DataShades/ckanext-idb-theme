@@ -96,7 +96,8 @@
                                 _('Fullscreen'),
                                 href=h.url_for(pkg_dict.type ~ '_resource.view', id=pkg_dict.name, resource_id=res.id, view_id=current_resource_view.id, qualified=true),
                                 style="outline-primary",
-                                icon="arrows-alt",
+                                svg="fullscreen",
+                                icon_end=true,
                                 blank=true,
                                 _extra_class="fs-5"
                             ) }}
@@ -104,7 +105,8 @@
                                 _('Embed'),
                                 href="#embed-" ~ current_resource_view.id,
                                 style="outline-primary",
-                                icon="object-group",
+                                svg="code",
+                                icon_end=true,
                                 _extra_class="fs-5",
                                 data={
                                     "module": "resource-view-embed",
@@ -118,16 +120,20 @@
                                 _('View data dictionary'),
                                 id=data_dictionary_panel_id,
                                 style="outline-primary",
-                                icon="book",
+                                svg="glossary-book",
+                                icon_end=true,
                                 _extra_class="fs-5"
                             ) }}
                         {% endif %}
+                        {% block resource_actions_extra %}{% endblock %}
                         {% if h.check_access('package_update', {'id': pkg.id }) %}
                             {{ ui.button(
                                 _('Manage'),
                                 href=h.url_for(pkg.type ~ '_resource.edit', id=pkg.name, resource_id=res.id),
                                 style="outline-primary",
-                                icon="wrench"
+                                svg="edit",
+                                icon_end=true,
+                                _extra_class="fs-5"
                             ) }}
                         {% endif %}
                     </div>
@@ -140,6 +146,7 @@
                             content_data={"res": res, "ddict": data_dictionary}
                         %}
                     {% endif %}
+                    {% block resource_actions_panels %}{% endblock %}
                 {% endblock %}
 
                 {% block resource_format_tip %}

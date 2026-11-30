@@ -56,6 +56,23 @@
     list-style: none;
 }
 
+@mixin panel-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0;
+    border: 0;
+    border-bottom: 1px solid var(--idb-color-border-subtle);
+    background: transparent;
+    color: var(--idb-color-text-default);
+    font-size: var(--idb-font-size-label-large);
+    line-height: var(--idb-line-height-label-large);
+
+    &:nth-child(even) {
+        background: var(--idb-color-main-grey-background);
+    }
+}
+
 @mixin simple-item {
     font-size: 12px;
     line-height: math.div(14em,12);
