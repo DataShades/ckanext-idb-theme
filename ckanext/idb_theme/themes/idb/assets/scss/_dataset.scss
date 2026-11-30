@@ -298,6 +298,21 @@
         height: 1.25rem;
         margin-top: 0.1rem;
     }
+
+    &-error {
+        padding: 0.6875rem var(--idb-space-sm);
+        border-color: var(--idb-color-alert-error-border);
+        background: var(--idb-color-alert-error-bg);
+        color: var(--idb-color-error-status);
+        font-family: var(--idb-font-family-inter);
+        overflow-wrap: anywhere;
+
+        svg {
+            width: 1.5rem;
+            height: 1.5rem;
+            margin-top: 0;
+        }
+    }
 }
 
 
@@ -851,6 +866,179 @@
     }
 }
 
+.datastore-status {
+    .datastore-status-banner-text {
+        display: block;
+        max-height: calc(5 * var(--idb-line-height-label-large));
+        overflow-y: auto;
+    }
+
+    .btn {
+        gap: 0.25rem;
+    }
+
+    .datastore-status-upload svg {
+        width: 1rem;
+        height: 1rem;
+        margin: 0.25rem;
+    }
+
+    .btn-outline-danger {
+        --bs-btn-color: var(--idb-color-error-status);
+        --bs-btn-bg: #{$white};
+        --bs-btn-border-color: var(--idb-color-button-stroke-border);
+        --bs-btn-hover-color: var(--idb-color-error-status);
+        --bs-btn-hover-bg: color-mix(in srgb, var(--idb-color-error-status) 8%, transparent);
+        --bs-btn-hover-border-color: var(--idb-color-button-stroke-border);
+        --bs-btn-active-color: var(--idb-color-error-status);
+        --bs-btn-active-bg: color-mix(in srgb, var(--idb-color-error-status) 8%, transparent);
+        --bs-btn-active-border-color: var(--idb-color-button-stroke-border);
+        --bs-btn-disabled-color: var(--idb-color-error-status);
+        --bs-btn-disabled-bg: #{$white};
+        --bs-btn-disabled-border-color: var(--idb-color-button-stroke-border);
+    }
+
+    .datastore-status-table {
+        --bs-table-bg: transparent;
+        --bs-table-color: var(--idb-color-text-primary);
+        margin-bottom: 0;
+        border: 1px solid var(--idb-color-border-default);
+        border-radius: var(--idb-border-radius);
+        border-collapse: separate;
+        border-spacing: 0;
+        overflow: hidden;
+        font-size: var(--idb-font-size-label-large);
+        line-height: var(--idb-line-height-label-large);
+
+        th,
+        td {
+            height: 3.125rem;
+            padding: 0 0.75rem;
+            border-bottom: 1px solid var(--idb-color-border-subtle);
+            vertical-align: middle;
+        }
+
+        th {
+            width: 11.3125rem;
+            padding-left: 2.5rem;
+            background: var(--idb-color-row-alternate);
+            font-weight: 400;
+        }
+
+        tr:last-child {
+            th,
+            td {
+                border-bottom: 0;
+            }
+        }
+    }
+
+    .datastore-status-chip {
+        display: inline-block;
+        padding: 0 var(--idb-space-xs);
+        border-radius: var(--idb-border-radius);
+        font-size: var(--idb-font-size-label-small);
+        font-weight: 600;
+        line-height: var(--idb-line-height-label-large);
+
+        &-not_uploaded {
+            background: var(--idb-color-neutral-99);
+            color: var(--idb-color-text-default);
+        }
+
+        &-uploaded {
+            background: var(--idb-color-success-container);
+            color: var(--idb-color-on-success-container);
+        }
+
+        &-error {
+            background: var(--idb-color-alert-error-bg);
+            color: var(--idb-color-error-status);
+        }
+
+        &-uploading {
+            background: var(--idb-color-alert-info-bg);
+            color: var(--idb-color-alert-info-fg);
+        }
+    }
+
+    .datastore-status-log-title {
+        margin: var(--idb-space-md) 0 var(--idb-space-sm);
+        color: var(--idb-color-text-default);
+        font-size: var(--idb-font-size-heading-small);
+        font-weight: 600;
+        line-height: var(--idb-line-height-heading-small);
+    }
+
+    .datastore-status-log-item {
+        @include panel-row;
+        padding: 0.875rem 0.75rem;
+        font-family: var(--idb-font-family-inter);
+
+        .datastore-status-log-icon {
+            flex: 0 0 auto;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 50%;
+        }
+
+        .datastore-status-log-text {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .datastore-status-log-message {
+            overflow-wrap: anywhere;
+        }
+
+        .datastore-status-log-time {
+            color: var(--idb-color-text-muted);
+        }
+
+        &-spinner .datastore-status-log-icon {
+            background: var(--idb-color-neutral-99);
+            color: var(--idb-color-on-surface-variant);
+
+            svg {
+                animation: 0.75s linear infinite spinner-border;
+            }
+        }
+
+        &-error .datastore-status-log-icon {
+            background: var(--idb-color-error-container);
+            color: var(--idb-color-error-status);
+        }
+
+        &-info .datastore-status-log-icon {
+            background: var(--idb-color-alert-info-bg);
+            color: var(--idb-color-alert-info-fg);
+        }
+
+        &-warning .datastore-status-log-icon {
+            background: var(--idb-color-alert-warning-bg);
+            color: var(--idb-color-alert-warning-icon);
+        }
+
+        &-success .datastore-status-log-icon {
+            background: var(--idb-color-success-container);
+            color: var(--idb-color-on-success-container);
+        }
+    }
+
+    .datastore-status-empty {
+        color: var(--idb-color-on-surface-muted);
+        font-size: var(--idb-font-size-label-large);
+    }
+}
+
+.btn.datastore-status-handle {
+    gap: 0.25rem;
+}
+
 .change-history-panel {
     .change-history-filter {
         max-width: 20rem;
@@ -877,24 +1065,11 @@
     }
 
     .activity .item {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        margin: 0;
+        @include panel-row;
         padding: 0.25rem 0.75rem;
-        border: 0;
-        border-bottom: 1px solid var(--idb-color-border-subtle, #e4e7ec);
-        background: transparent;
-        color: var(--idb-color-text-default);
-        font-size: var(--idb-font-size-label-large);
-        line-height: var(--idb-line-height-label-large);
 
         &:first-child {
             border-top: 0;
-        }
-
-        &:nth-child(even) {
-            background: var(--idb-color-main-grey-background);
         }
 
         .change-history-avatar {

@@ -53,6 +53,9 @@
     --idb-color-alert-warning-border: #E0C892;
     --idb-color-alert-warning-fg: #603600;
     --idb-color-alert-warning-icon: #8A4700;
+    --idb-color-alert-error-bg: #FCF0F0;
+    --idb-color-alert-error-border: #F1DBDB;
+    --idb-color-error-container: #FCF0F5;
     --idb-color-adornment-blue-bg: #F0F4F7;
     --idb-color-text-default: #232222;
     --idb-color-text-primary: #272626;
@@ -86,6 +89,7 @@
     --idb-font-size-text: 1rem; // Body Large
     --idb-line-height-text: 1.5rem;
     --idb-font-size-label: 0.75rem; // Label Medium
+    --idb-font-size-label-small: 0.625rem;
     --idb-line-height-label: 1rem;
     --idb-font-size-display-small: 2.25rem; // Display Small Bold
     --idb-line-height-display-small: 2.75rem;
@@ -109,6 +113,7 @@
     --idb-border-radius-sm: 4px;
     --idb-border-radius-lg: 80px;
     --idb-shadow-card: 0 0 10px 0 #0000000D;
+    --idb-shadow-panel: 0 1px 3px rgba(16, 24, 40, 0.1), 0 1px 2px rgba(16, 24, 40, 0.06);
 
     // accordion //////////////////////////////////////////////////////////////
     --idb-accordion-button-color: var(--idb-color-primary-dark);
