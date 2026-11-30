@@ -62,6 +62,7 @@
 }
 
 .user-profile__nav-title {
+    margin-bottom: .25rem;
     padding: 0.375rem var(--idb-space-sm);
     font-family: var(--idb-font-family-inter);
     font-size: var(--idb-font-size-label);
@@ -247,7 +248,7 @@
     flex: 0 1 24.5rem; // 392px
     flex-direction: column;
     align-items: flex-end;
-    gap: 1.25rem;
+    gap: var(--idb-space-sm);
     min-width: 0;
 
     .image-dropzone__status {
@@ -296,6 +297,7 @@
     height: 2.5rem;
     border: .0625rem solid var(--idb-color-button-stroke-border);
     border-radius: 50%;
+    margin-bottom: var(--idb-space-xs);
     font-size: var(--idb-font-size-text);
     color: var(--idb-color-text-subtle);
 }
