@@ -145,7 +145,7 @@
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
-    gap: .75rem;
+    gap: 1.25rem;
     min-width: 0;
     padding: var(--idb-space-sm) var(--idb-space-md) var(--idb-space-lg);
     background-color: var(--idb-color-on-primary);
@@ -562,10 +562,12 @@
     --bs-btn-border-radius: 5rem;
     gap: .25rem;
     font-family: var(--idb-font-family-inter);
-    font-weight: 600;
+    font-size: var(--idb-font-size-label) !important;
+    line-height: var(--idb-line-height-label) !important;
+    font-weight: $font-weight-semibold !important;
 
     .fa {
-        font-size: var(--idb-font-size-text);
+        font-size: var(--idb-font-size-label);
     }
 }
 
@@ -606,6 +608,7 @@
 
     .user-profile__cell-check {
         width: 3.25rem;
+        padding-left: 0.75rem;
         padding-right: var(--idb-space-xs);
     }
 
@@ -672,7 +675,7 @@
         font-size: var(--idb-font-size-label);
         font-weight: 400;
         line-height: var(--idb-line-height-label);
-        color: var(--idb-color-text-default);
+        color: var(--idb-color-text-primary);
         white-space: nowrap;
     }
 
@@ -789,7 +792,7 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: var(--idb-space-xs);
+    gap: 0.625rem;
 }
 
 .user-profile__resource-link {
@@ -837,11 +840,11 @@
 .user-profile__dialog-card {
     display: flex;
     flex-direction: column;
-    gap: var(--idb-space-sm);
+    gap: 1.25rem;
     width: min(39.375rem, 100%);
     max-height: calc(100vh - 2rem);
     overflow-y: auto;
-    padding: 1.25rem;
+    padding: 1rem 1.25rem 1.25rem;
     border-radius: .75rem;
     background-color: var(--idb-color-on-primary);
     box-shadow: 0 .5rem 2rem rgba(35, 34, 34, .15);
@@ -853,16 +856,18 @@
 
 .user-profile__dialog-header {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
     gap: var(--idb-space-sm);
 }
 
 .user-profile__dialog-title {
     margin: 0;
-    font-size: 1.25rem;
-    font-weight: 700;
-    line-height: 1.75rem;
+    font-family: var(--idb-font-family-inter);
+    font-size: var(--idb-font-size-heading-small);
+    line-height: var(--idb-line-height-heading-small);
+    font-weight: $font-weight-semibold;
+    color: var(--idb-color-text-primary);
 
     &[hidden] {
         display: none;
@@ -881,11 +886,6 @@
     background-color: transparent;
     font-size: var(--idb-font-size-heading-small);
     color: var(--idb-color-text-default);
-
-    &:hover,
-    &:focus-visible {
-        color: var(--idb-color-text-danger);
-    }
 }
 
 .user-profile__dialog-body {
@@ -899,6 +899,27 @@
 
     .form-group {
         margin-bottom: 0;
+
+        .form-label {
+            font-family: var(--idb-font-family-inter);
+            font-size: var(--idb-font-size-label-large);
+            font-weight: $font-weight-semibold;
+            line-height: var(--idb-line-height-label-large);
+            color: var(--idb-color-text-primary);
+        }
+    }
+
+    .info-banner--warning {
+        gap: .625rem;
+        border-radius: $border-radius;
+        border: none;
+        border-left: 2.4px solid #AA6500;
+        background-color: #FDFBFA;
+        color: #421A00;
+
+        .info-banner__icon {
+            color: #AA6500;
+        }
     }
 }
 
@@ -951,10 +972,11 @@
 }
 
 .user-profile__dialog-field-label {
+    font-family: var(--idb-font-family-inter);
     font-size: var(--idb-font-size-label-large);
-    font-weight: 600;
+    font-weight: $font-weight-semibold;
     line-height: var(--idb-line-height-label-large);
-    color: var(--idb-color-text-default);
+    color: var(--idb-color-text-primary);
 }
 
 .user-profile__dialog-token {
@@ -962,6 +984,7 @@
     align-items: flex-start;
     gap: var(--idb-space-xs);
     padding: .75rem var(--idb-space-sm);
+    margin-bottom: .75rem;
     border: .0625rem solid var(--idb-color-border-default);
     border-radius: .5rem;
     background-color: var(--idb-color-neutral-99);
@@ -971,10 +994,10 @@
     flex: 1 1 auto;
     min-width: 0;
     overflow-wrap: anywhere;
-    font-family: monospace;
+    font-family: var(--idb-font-family-inter);
     font-size: var(--idb-font-size-label-large);
     line-height: var(--idb-line-height-label-large);
-    color: var(--idb-color-text-default);
+    color: var(--idb-color-text-primary);
 }
 
 .user-profile__dialog-copy {
@@ -982,18 +1005,17 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 2.5rem;
-    height: 2.5rem;
+    width: 1.5rem;
+    height: 1.5rem;
     padding: 0;
-    border: .0625rem solid var(--idb-color-button-stroke-text);
-    border-radius: .25rem;
-    background-color: var(--idb-color-on-primary);
+    background-color: transparent;
     font-size: var(--idb-font-size-heading-small);
     color: var(--idb-color-button-stroke-text);
+    border: none;
+    outline: none;
 
     &:hover,
     &:focus-visible {
-        background-color: var(--idb-color-interaction-selected);
         color: var(--idb-color-button-stroke-text);
     }
 
