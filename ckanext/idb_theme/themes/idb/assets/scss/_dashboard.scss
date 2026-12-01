@@ -217,14 +217,14 @@
                 font-size: 1.125rem;
                 line-height: 1.5rem;
                 font-weight: 600;
-                color: var(--idb-color-primary);
+                color: var(--idb-color-primary-20);
             }
 
             &-subtitle {
                 margin: 0;
                 font-size: var(--idb-font-size-label);
                 line-height: var(--idb-line-height-label);
-                color: var(--idb-color-text-subtle);
+                color: var(--idb-color-text-muted);
             }
         }
 
@@ -266,7 +266,7 @@
                     font-size: 0.75rem;
                     line-height: 1.25rem;
                     font-weight: 400;
-                    color: var(--idb-color-text-default);
+                    color: var(--idb-color-text-primary);
                     border: 1px solid var(--idb-color-button-stroke-border);
                     border-radius: var(--idb-border-radius);
                     --bs-form-select-bg-img: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='none' stroke='%23535354' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/></svg>");
@@ -542,7 +542,7 @@
             &-detail {
                 font-size: var(--idb-font-size-label);
                 line-height: var(--idb-line-height-label);
-                color: var(--idb-color-text-subtle);
+                color: var(--idb-color-text-muted);
             }
         }
 
@@ -561,7 +561,7 @@
             --dashboard-home-chart-downloads: #c98425;
             --dashboard-home-chart-plot-height: 220px;
             --dashboard-home-chart-period-height: 1.5rem;
-
+            padding: 1.5rem 1.5rem;
             display: flex;
             flex-direction: column;
 
@@ -571,7 +571,7 @@
                 align-items: flex-start;
                 justify-content: space-between;
                 gap: var(--idb-space-xs) var(--idb-space-sm);
-                margin-bottom: var(--idb-space-xs);
+                margin-bottom: 0.75rem;
             }
 
             &-legend {
@@ -620,22 +620,24 @@
             }
 
             &-y {
-                display: flex;
-                flex-direction: column;
-                justify-content: space-between;
+                position: relative;
                 flex-shrink: 0;
                 width: 3.5rem;
                 height: var(--dashboard-home-chart-plot-height);
                 margin-bottom: var(--dashboard-home-chart-period-height);
                 padding-right: 4px;
-                text-align: right;
             }
 
             &-y-tick {
+                position: absolute;
+                right: 4px;
+                bottom: var(--tick);
+                transform: translateY(50%);
                 font-size: var(--idb-font-size-label);
-                line-height: var(--idb-line-height-label);
+                line-height: 1;
                 color: var(--idb-color-text-muted);
                 white-space: nowrap;
+                text-align: right;
             }
 
             &-main {
@@ -766,13 +768,14 @@
         }
 
         &-activity {
+            padding: 1.5rem 1.5rem;
             &-title {
                 margin: 0 0 var(--idb-space-sm);
                 font-size: var(--idb-font-size-label);
                 line-height: var(--idb-line-height-label);
-                font-weight: 600;
+                font-weight: 700;
                 text-transform: uppercase;
-                color: var(--idb-color-text-subtle);
+                color: var(--idb-color-text-muted);
             }
 
             &-list {
@@ -786,7 +789,7 @@
 
             &-item {
                 display: flex;
-                gap: var(--idb-space-xs);
+                gap: 0.75rem;
                 font-size: var(--idb-font-size-label);
                 line-height: var(--idb-line-height-label);
                 color: var(--idb-color-text-muted);
@@ -805,7 +808,7 @@
                     font-size: var(--idb-font-size-label-large);
                     line-height: var(--idb-line-height-label-large);
                     font-weight: 600;
-                    color: var(--idb-color-text-primary);
+                    color: var(--idb-color-text-default);
                 }
 
                 p {
@@ -815,7 +818,7 @@
                 }
 
                 span {
-                    color: var(--idb-color-text-faint);
+                    color: var(--idb-color-text-muted);
                 }
             }
         }
@@ -1584,7 +1587,7 @@
                             margin: 0;
                             margin-inline-end: calc(8px - var(--footer-gap));
                             font-size: 0.75rem;
-                            color: var(--idb-color-text-default);
+                            color: var(--idb-color-text-primary);
                         }
 
                         .tabulator-page-size {
@@ -1605,6 +1608,7 @@
                             --bs-form-select-bg-img: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%23535354' d='M7 10l5 5 5-5z'/></svg>");
                             background-position: right 0.40rem center;
                             background-size: 24px 24px;
+                            color: var(--idb-color-text-primary);
                         }
 
                         // the previous and next arrows: the chevrons of the Datasets page
@@ -1666,7 +1670,7 @@
 
                     .tabulator-page-counter {
                         order: 3;
-                        color: var(--idb-color-text-default);
+                        color: var(--idb-color-text-primary);
                     }
                 }
             }
