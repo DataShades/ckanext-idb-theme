@@ -907,6 +907,11 @@
             line-height: var(--idb-line-height-label-large);
             color: var(--idb-color-text-primary);
         }
+
+        .form-control {
+            padding: .5rem .75rem;
+            border: 1px solid var(--idb-color-button-stroke-border);
+        }
     }
 
     .info-banner--warning {
