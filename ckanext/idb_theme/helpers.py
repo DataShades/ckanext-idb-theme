@@ -17,7 +17,7 @@ from . import config
 
 INFO_GRAPH_COUNTRY_FACET = "vocab_iadb_iar_spatial_coverage"
 INFO_GRAPH_GOV_CATEGORY_FACET = "vocab_iadb_iar_gov_category"
-INFO_GRAPH_INSTITUTIONAL_TIER = "Institutional"
+INFO_GRAPH_INSTITUTIONAL_TIER = "Institutional Dataset"
 HOME_THEME_FACET = "vocab_iadb_iar_theme"
 
 # Sort options of the Explore Highlights section and the Datasets page
