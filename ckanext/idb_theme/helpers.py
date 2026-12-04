@@ -16,7 +16,7 @@ from ckan.common import _
 from . import config
 
 INFO_GRAPH_COUNTRY_FACET = "vocab_iadb_iar_spatial_coverage"
-INFO_GRAPH_GOV_TIER_FACET = "vocab_iadb_iar_gov_tier"
+INFO_GRAPH_GOV_CATEGORY_FACET = "vocab_iadb_iar_gov_category"
 INFO_GRAPH_INSTITUTIONAL_TIER = "Institutional"
 HOME_THEME_FACET = "vocab_iadb_iar_theme"
 
@@ -136,7 +136,7 @@ def idb_theme_facet_details(facet_name: str) -> dict[str, Any]:
         "organization": {
             "tooltip": _("The IDB division or unit responsible for the dataset."),
         },
-        "vocab_iadb_iar_gov_tier": {
+        "vocab_iadb_iar_gov_category": {
             "tooltip": _("The governance and documentation requirements that apply to the dataset."),
         },
         "res_format": {
@@ -172,13 +172,13 @@ def idb_theme_info_graph() -> dict[str, Any]:
         {"user": tk.current_user.name},
         {
             "rows": 0,
-            "facet.field": [INFO_GRAPH_COUNTRY_FACET, INFO_GRAPH_GOV_TIER_FACET],
+            "facet.field": [INFO_GRAPH_COUNTRY_FACET, INFO_GRAPH_GOV_CATEGORY_FACET],
             "facet.limit": -1,
             "include_private": tk.config.get("ckan.search.default_include_private"),
         },
     )
     facets = result.get("search_facets", {})
-    gov_tiers = {item["name"]: item["count"] for item in facets.get(INFO_GRAPH_GOV_TIER_FACET, {}).get("items", [])}
+    gov_tiers = {item["name"]: item["count"] for item in facets.get(INFO_GRAPH_GOV_CATEGORY_FACET, {}).get("items", [])}
 
     return {
         "metrics": [
@@ -192,7 +192,7 @@ def idb_theme_info_graph() -> dict[str, Any]:
                 "label": _("Institutional datasets"),
                 "url": tk.h.url_for(
                     f"{dataset_type}.search",
-                    **{INFO_GRAPH_GOV_TIER_FACET: INFO_GRAPH_INSTITUTIONAL_TIER},
+                    **{INFO_GRAPH_GOV_CATEGORY_FACET: INFO_GRAPH_INSTITUTIONAL_TIER},
                 ),
             },
             {
@@ -934,7 +934,7 @@ def _group_stats() -> dict[str, dict[str, int]]:
             {"user": tk.current_user.name},
             {
                 "fq": "groups:[* TO *]",
-                "fl": ["id", "groups", INFO_GRAPH_GOV_TIER_FACET],
+                "fl": ["id", "groups", INFO_GRAPH_GOV_CATEGORY_FACET],
                 "rows": rows,
                 "start": start,
                 "include_private": tk.config.get("ckan.search.default_include_private"),
@@ -942,7 +942,7 @@ def _group_stats() -> dict[str, dict[str, int]]:
         )
 
         for pkg in result["results"]:
-            institutional = INFO_GRAPH_INSTITUTIONAL_TIER in (pkg.get(INFO_GRAPH_GOV_TIER_FACET) or [])
+            institutional = INFO_GRAPH_INSTITUTIONAL_TIER in (pkg.get(INFO_GRAPH_GOV_CATEGORY_FACET) or [])
             for name in pkg.get("groups") or []:
                 group = stats.setdefault(name, {"datasets": 0, "institutional": 0, "downloads": 0})
                 group["datasets"] += 1
@@ -1157,7 +1157,7 @@ def idb_theme_dataset_card(pkg: dict[str, Any], variant: str = "full") -> dict[s
     """
     lang = tk.h.lang()
 
-    gov_labels = _vocab_labels(pkg, "gov_tier", lang)
+    gov_labels = _vocab_labels(pkg, "gov_category", lang)
     tags = _fluent_values(pkg, "tags_translated", lang) or [t["display_name"] for t in pkg.get("tags", [])]
 
     start, end = _year(pkg.get("temporal_start")), _year(pkg.get("temporal_end"))
