@@ -7,7 +7,7 @@
 {% block header_wrapper %}
     {% block header_account %}
 
-        {% if current_user.is_authenticated %}
+        {% if current_user.is_authenticated and current_user.sysadmin %}
             {%- call ui.util.call(ui.account) -%}
                 {% block header_account_container_content %}
                     <div class="account avatar authed" data-module="me" data-me="{{ current_user.id }}">
