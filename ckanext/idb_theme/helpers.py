@@ -17,7 +17,8 @@ from . import config
 
 INFO_GRAPH_COUNTRY_FACET = "vocab_iadb_iar_spatial_coverage"
 INFO_GRAPH_GOV_CATEGORY_FACET = "vocab_iadb_iar_gov_category"
-INFO_GRAPH_INSTITUTIONAL_TIER = "Institutional Dataset"
+INFO_GRAPH_GOV_CATEGORY_FIELD = "gov_category"
+INFO_GRAPH_INSTITUTIONAL_CODE = "INS"
 HOME_THEME_FACET = "vocab_iadb_iar_theme"
 
 # Sort options of the Explore Highlights section and the Datasets page
@@ -178,7 +179,8 @@ def idb_theme_info_graph() -> dict[str, Any]:
         },
     )
     facets = result.get("search_facets", {})
-    gov_tiers = {item["name"]: item["count"] for item in facets.get(INFO_GRAPH_GOV_CATEGORY_FACET, {}).get("items", [])}
+    gov_items = facets.get(INFO_GRAPH_GOV_CATEGORY_FACET, {}).get("items", [])
+    institutional_count, institutional_value = _institutional_governance_category(gov_items, dataset_type)
 
     return {
         "metrics": [
@@ -188,11 +190,11 @@ def idb_theme_info_graph() -> dict[str, Any]:
                 "url": tk.h.url_for(f"{dataset_type}.search"),
             },
             {
-                "value": gov_tiers.get(INFO_GRAPH_INSTITUTIONAL_TIER, 0),
+                "value": institutional_count,
                 "label": _("Institutional datasets"),
                 "url": tk.h.url_for(
                     f"{dataset_type}.search",
-                    **{INFO_GRAPH_GOV_CATEGORY_FACET: INFO_GRAPH_INSTITUTIONAL_TIER},
+                    **{INFO_GRAPH_GOV_CATEGORY_FACET: institutional_value},
                 ),
             },
             {
@@ -208,6 +210,40 @@ def idb_theme_info_graph() -> dict[str, Any]:
             },
         ],
     }
+
+
+def _institutional_governance_category(items: list[dict[str, Any]], dataset_type: str) -> tuple[int, str]:
+    """Get the count and the facet value of the institutional datasets.
+
+    The facet holds the vocabulary label, which depends on the vocabulary source
+    and is not translated by the theme. The raw vocabulary code is accepted as
+    well, because indexing falls back to it when the choices are unavailable.
+    """
+    for item in items:
+        if item["name"] in _institutional_governance_values(dataset_type):
+            return item["count"], item["name"]
+
+    return 0, _vocabulary_value_label(dataset_type, INFO_GRAPH_GOV_CATEGORY_FIELD, INFO_GRAPH_INSTITUTIONAL_CODE)
+
+
+def _institutional_governance_values(dataset_type: str) -> set[str]:
+    """Get every value the institutional governance tier can have in the index."""
+    label = _vocabulary_value_label(dataset_type, INFO_GRAPH_GOV_CATEGORY_FIELD, INFO_GRAPH_INSTITUTIONAL_CODE)
+    return {label, INFO_GRAPH_INSTITUTIONAL_CODE}
+
+
+def _vocabulary_value_label(dataset_type: str, field_name: str, value: str) -> str:
+    """Resolve the English label the search index stores for a vocabulary value."""
+    for choice in _field_choices(dataset_type, field_name):
+        if str(choice.get("value")) != value:
+            continue
+
+        label = choice.get("label")
+        if isinstance(label, dict):
+            label = label.get("en") or next(iter(label.values()), "")
+        return str(label).strip() if label else value
+
+    return value
 
 
 def idb_theme_get_group_count(type: str = "group") -> int:
@@ -926,6 +962,7 @@ def _group_stats() -> dict[str, dict[str, int]]:
     Only datasets the current user can see are counted.
     """
     stats: dict[str, dict[str, int]] = {}
+    institutional_values = _institutional_governance_values(tk.h.default_package_type())
     rows = tk.config.get("ckan.search.rows_max")
     start = 0
 
@@ -942,7 +979,9 @@ def _group_stats() -> dict[str, dict[str, int]]:
         )
 
         for pkg in result["results"]:
-            institutional = INFO_GRAPH_INSTITUTIONAL_TIER in (pkg.get(INFO_GRAPH_GOV_CATEGORY_FACET) or [])
+            institutional = any(
+                value in institutional_values for value in pkg.get(INFO_GRAPH_GOV_CATEGORY_FACET) or []
+            )
             for name in pkg.get("groups") or []:
                 group = stats.setdefault(name, {"datasets": 0, "institutional": 0, "downloads": 0})
                 group["datasets"] += 1
