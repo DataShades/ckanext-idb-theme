@@ -143,7 +143,16 @@
                             title=_('Data dictionary'),
                             width="min(56.25rem, 92vw)",
                             content_snippet="package/snippets/resource_data_dictionary_panel.html",
-                            content_data={"res": res, "ddict": data_dictionary}
+                            content_data={"res": res, "ddict": data_dictionary},
+                            header_actions=ui.button(
+                                _('Download dictionary'),
+                                href=h.url_for('idb_theme.resource_dictionary_download', id=pkg_dict.name, resource_id=res.id),
+                                style="outline-primary",
+                                size="sm",
+                                svg="download",
+                                icon_end=true,
+                                _extra_class="data-dictionary-download"
+                            )
                         %}
                     {% endif %}
                     {% block resource_actions_panels %}{% endblock %}
