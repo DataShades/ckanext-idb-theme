@@ -1,9 +1,17 @@
 from __future__ import annotations
 
-from flask import Blueprint
+import csv
+import io
+import re
+from typing import Any
+
+from flask import Blueprint, Response
 
 import ckan.plugins.toolkit as tk
+from ckan import types
 from ckan.common import current_user
+from ckan.lib import i18n
+from ckan.plugins import plugin_loaded
 
 __all__ = ["bp"]
 
@@ -81,6 +89,89 @@ def package_resources(id: str) -> str:
             "limit": tk.request.args.get("limit", type=int),
             "offset": tk.request.args.get("offset", type=int),
             "q": tk.request.args.get("q"),
+        },
+    )
+
+
+def _localized(value: Any) -> str:
+    """Pick the current-language variant of a possibly translated value."""
+    if isinstance(value, dict):
+        language = i18n.get_lang() or "en"
+        return (
+            value.get(language)
+            or value.get(language.split("_")[0])
+            or next((item for item in value.values() if item), "")
+        )
+    return value or ""
+
+
+def _dictionary_fields(resource_id: str) -> list[dict[str, Any]]:
+    """Return the DataStore field definitions (data dictionary) of a resource."""
+    if not plugin_loaded("datastore"):
+        return []
+
+    try:
+        return tk.get_action("datastore_info")(
+            {},
+            {
+                "id": resource_id,
+                "include_meta": False,
+                "include_fields_schema": False,
+            },
+        )["fields"]
+    except (tk.ObjectNotFound, tk.NotAuthorized):
+        return []
+
+
+def _dictionary_filename(resource: dict[str, Any]) -> str:
+    """Build a safe, human-readable CSV filename for the data dictionary."""
+    name = str(resource.get("name") or resource.get("id") or "")
+    stem = name.rsplit(".", 1)[0] if "." in name else name
+    slug = re.sub(r"[^A-Za-z0-9._-]+", "-", stem).strip("-._")
+    return f"{slug or 'resource'}-data-dictionary.csv"
+
+
+@bp.get("/dataset/<id>/resource/<resource_id>/dictionary.csv")
+def resource_dictionary_download(id: str, resource_id: str) -> Response:
+    """Download the data dictionary of a resource as a CSV file."""
+    context = types.Context({"user": current_user.name, "auth_user_obj": current_user})
+    try:
+        pkg = tk.get_action("package_show")(context, {"id": id})
+    except (tk.ObjectNotFound, tk.NotAuthorized):
+        tk.abort(404, tk._("Dataset not found"))
+
+    resource = next(
+        (item for item in pkg.get("resources", []) if item.get("id") == resource_id),
+        None,
+    )
+    if resource is None:
+        tk.abort(404, tk._("Resource not found"))
+
+    fields = [field for field in _dictionary_fields(resource_id) if not field.get("id", "").startswith("_")]
+    if not fields:
+        tk.abort(404, tk._("Data dictionary not found"))
+
+    buffer = io.StringIO()
+    writer = csv.writer(buffer)
+    writer.writerow([tk._("Variable"), tk._("Type"), tk._("Description")])
+    for field in fields:
+        info = field.get("info") or {}
+        description = _localized(tk.h.get_translated(info, "notes")) or _localized(tk.h.get_translated(info, "label"))
+        writer.writerow(
+            [
+                field.get("id", ""),
+                (field.get("type") or "").upper(),
+                description,
+            ]
+        )
+
+    return Response(
+        # BOM keeps non-ASCII characters readable when the file is opened in Excel
+        "\ufeff" + buffer.getvalue(),
+        mimetype="text/csv",
+        headers={
+            "Content-Disposition": f'attachment; filename="{_dictionary_filename(resource)}"',
+            "Cache-Control": "no-store",
         },
     )
 

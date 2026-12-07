@@ -45,7 +45,7 @@
     </div>
 {%- endmacro %}
 
-{%- macro offcanvas(content, title=none, footer=none, dismissible=true, id=none, placement="end", width=none) -%}
+{%- macro offcanvas(content, title=none, footer=none, dismissible=true, id=none, placement="end", width=none, header_actions=none) -%}
     {%- set id = id or ui.util.id(prefix="offcanvas-") -%}
     {%- set title_id = id ~ "-label" -%}
     {%- set class = "offcanvas offcanvas-" ~ (placement or "end") -%}
@@ -57,12 +57,19 @@
         {%- do kwargs.setdefault("aria", {}).setdefault("labelledby", title_id) -%}
     {%- endif %}
     <div {{ ui.util.attrs(kwargs, default_attrs) }}>
-        {%- if title or dismissible -%}
+        {%- if title or header_actions or dismissible -%}
             <div class="offcanvas-header bg-neutral-99 p-4">
                 {%- if title -%}<p class="h3 offcanvas-title text-idb-primary fs-22 my-0" id="{{ title_id }}">{{ title }}</p>{%- endif %}
-                {%- if dismissible -%}
-                    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ _('Close') }}"></button>
-                {%- endif %}
+                {%- if header_actions or dismissible -%}
+                    <div class="offcanvas-header-actions d-flex align-items-center gap-3 ms-auto flex-shrink-0">
+                        {%- if header_actions -%}
+                            {{ header_actions }}
+                        {%- endif -%}
+                        {%- if dismissible -%}
+                            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ _('Close') }}"></button>
+                        {%- endif -%}
+                    </div>
+                {%- endif -%}
             </div>
         {%- endif %}
         <div class="offcanvas-body p-4">

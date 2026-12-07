@@ -11,15 +11,17 @@
                     Sets --bs-offcanvas-width; default BS5 is 400px
   :param str content_snippet: Template path rendered inside the panel body
   :param dict content_data: Keyword args forwarded to content_snippet
+  :param header_actions: Optional markup rendered in the header, before the close button
   :param footer: Optional markup rendered at the bottom of the panel body
 #}
 {%- set placement = placement if placement is defined and placement else "end" -%}
 {%- set dismissible = true if dismissible is not defined else dismissible -%}
 {%- set footer = footer if footer is defined else none -%}
 {%- set width = width if width is defined else none -%}
+{%- set header_actions = header_actions if header_actions is defined else none -%}
 {%- set content_data = content_data if content_data is defined and content_data else {} -%}
 
-{%- call ui.util.call(ui.offcanvas, id=id, title=title if title is defined else none, dismissible=dismissible, placement=placement, footer=footer, width=width) -%}
+{%- call ui.util.call(ui.offcanvas, id=id, title=title if title is defined else none, dismissible=dismissible, placement=placement, header_actions=header_actions, footer=footer, width=width) -%}
     {%- if content_snippet is defined and content_snippet -%}
         {{ h.snippet(content_snippet, **content_data) }}
     {%- endif %}
