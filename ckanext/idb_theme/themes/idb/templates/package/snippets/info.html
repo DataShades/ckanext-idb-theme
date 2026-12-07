@@ -40,11 +40,17 @@ Example:
                                 {% endif %}
                             {% endblock %}
                         </div>
+
+                        {% set intended_use_value = h.iadb_iar_fluent_get_value(pkg.get('intended_use'), h.lang()) %}
                         <div class="text-idb-default">
                             <p class="fw-semibold fs-14 mb-2">{{ _('Intended Use') }}</p>
-                            <p class="fs-14 mb-0">
-                                {{ _('Standardized demographic indicators and projections to examine how populations may change under different assumptions; supports planning, research and policy analysis.')}}
-                            </p>
+                            <div class="fs-14 mb-0">
+                                {% if intended_use_value %}
+                                    {{ h.render_markdown(intended_use_value) }}
+                                {% else %}
+                                    {{ _('Standardized demographic indicators and projections to examine how populations may change under different assumptions; supports planning, research and policy analysis.')}}
+                                {% endif %}
+                            </div>
                         </div>
                     {% endblock %}
                 </div>
