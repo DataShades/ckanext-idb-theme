@@ -1,0 +1,53 @@
+// Resource page /////////////////////////////////////////////////////////////
+//
+// "Convert to a dynamic table" of the resource page: the confirmation dialog
+// (package/snippets/convert_to_dynamic_table_modal.html). The handle itself is
+// a plain resource action button.
+
+.resource-convert {
+    display: flex;
+    flex-direction: column;
+    gap: var(--idb-space-sm, 1rem);
+}
+
+.resource-convert-lead {
+    margin: 0;
+    color: var(--idb-color-text-primary);
+    font-size: var(--idb-font-size-text);
+    line-height: var(--idb-line-height-text);
+}
+
+.resource-convert-changes {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+}
+
+.resource-convert-change {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--idb-space-xs, 0.5rem);
+    color: var(--idb-color-text-subtle);
+    font-family: var(--idb-font-family-inter);
+    font-size: var(--idb-font-size-label-large);
+    line-height: var(--idb-line-height-label-large);
+
+    &-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        width: 1.5rem;
+        height: 1.5rem;
+        border-radius: 50%;
+        background: var(--idb-color-primary-light);
+        color: var(--idb-color-primary);
+
+        svg {
+            width: 0.875rem;
+            height: 0.875rem;
+        }
+    }
+}

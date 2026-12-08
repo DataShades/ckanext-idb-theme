@@ -154,3 +154,35 @@ class TestPackageResources:
         assert card["format_tip"]
         assert card["download_url"]
         assert card["preview_url"]
+
+
+@pytest.mark.ckan_config("ckan.plugins", f"{THEME_PLUGINS} datastore")
+@pytest.mark.usefixtures("with_plugins")
+def test_dynamic_table_downloads_from_the_datastore(app):
+    """A table designer resource has no file: its Download is the DataStore dump."""
+    pkg = {"type": "dataset", "name": "demo-dataset"}
+    resource = {
+        "id": "res-table",
+        "name": "Table",
+        "url_type": "tabledesigner",
+        "url": "",
+        "datastore_active": True,
+    }
+
+    with app.flask_app.test_request_context():
+        card = helpers.idb_theme_resource_card(pkg, resource)
+
+    assert card["download_url"] == "/datastore/dump/res-table"
+
+
+@pytest.mark.ckan_config("ckan.plugins", f"{THEME_PLUGINS} datastore")
+@pytest.mark.usefixtures("with_plugins")
+def test_dynamic_table_without_data_has_no_download(app):
+    """A table designer resource without data has nothing to download."""
+    pkg = {"type": "dataset", "name": "demo-dataset"}
+    resource = {"id": "res-table", "name": "Table", "url_type": "tabledesigner", "url": ""}
+
+    with app.flask_app.test_request_context():
+        card = helpers.idb_theme_resource_card(pkg, resource)
+
+    assert card["download_url"] is None

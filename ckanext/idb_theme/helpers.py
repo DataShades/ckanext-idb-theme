@@ -690,6 +690,12 @@ def idb_theme_sibling_resources(pkg: dict[str, Any], current_resource_id: str | 
 
 def _resource_download_url(pkg: dict[str, Any], resource: dict[str, Any]) -> str | None:
     """Return the download or external URL for a resource."""
+    if resource.get("url_type") == "tabledesigner":
+        # a dynamic table has no file: its data is the DataStore, which serves the dump
+        if resource.get("datastore_active") and tk.h.plugin_loaded("datastore"):
+            return tk.h.url_for("datastore.dump", resource_id=resource["id"])
+        return None
+
     if resource.get("url_type") == "upload":
         filename = (resource.get("url") or "").rsplit("/", 1)[-1] or None
         return tk.h.url_for(

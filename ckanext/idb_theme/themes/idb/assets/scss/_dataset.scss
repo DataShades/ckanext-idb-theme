@@ -738,11 +738,6 @@
     &:first-child {
         padding-top: 0;
     }
-
-    // &:last-child {
-    //     padding-bottom: 0;
-    //     border-bottom: none;
-    // }
 }
 
 .resource-siblings-link {
@@ -753,6 +748,7 @@
     font-weight: 600;
     line-height: var(--idb-line-height-label-large);
     text-decoration: none;
+    overflow-wrap: anywhere;
 
     &:hover {
         text-decoration: underline;
