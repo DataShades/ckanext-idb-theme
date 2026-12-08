@@ -857,8 +857,11 @@
         background: #fff;
     }
 
-    .data-dictionary-item--head .data-dictionary-col-description {
-        background: transparent;
+    .data-dictionary-item--head {
+        font-weight: $font-weight-semibold;
+        .data-dictionary-col-description {
+            background: transparent;
+        }
     }
 
     .data-dictionary-empty {
