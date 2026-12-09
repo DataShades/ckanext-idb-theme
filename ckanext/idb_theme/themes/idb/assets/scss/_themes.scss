@@ -184,6 +184,10 @@
 
     .home-theme-icon {
         margin-bottom: auto;
+
+        svg path {
+            fill: var(--idb-color-secondary-60);
+        }
     }
 
     .home-theme-name {
