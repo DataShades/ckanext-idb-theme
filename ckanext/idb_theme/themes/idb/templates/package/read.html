@@ -48,7 +48,8 @@
                 {% endif %}
 
                 {% if card.governance %}
-                    {{ ui.chip(card.governance, style="info", svg="governance", title=card.governance, hide_label=not is_full) }}
+                    {%- set svg = "governance" if card.governance.startswith("Institutional") else none -%}
+                    {{ ui.chip(card.governance, style="info", svg=svg, title=card.governance, hide_label=not is_full) }}
                 {% endif %}
             </ul>
         {% endblock %}
