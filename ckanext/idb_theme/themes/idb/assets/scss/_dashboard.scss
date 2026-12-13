@@ -344,7 +344,7 @@
             flex-wrap: wrap;
             align-items: center;
             gap: var(--idb-space-xs);
-            padding-top: var(--idb-space-xs);
+            padding-top: 0.75rem;
             border-top: 1px solid var(--idb-border-color);
 
             // Match .search-hero-chip / Filter tag.svg
