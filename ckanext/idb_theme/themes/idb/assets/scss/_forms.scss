@@ -1114,3 +1114,40 @@ select[data-module="autocomplete"] {
         background-color: var(--idb-form-banner-bg);
     }
 }
+
+// Data Dictionary index chips
+.field-indexes {
+    .field-index-field,
+    .field-index-extra {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        min-height: 32px;
+        margin: 0;
+        padding: 0 0.75rem;
+        overflow: visible;
+        color: #004575 !important;
+        font-family: Inter, sans-serif !important;
+        font-size: var(--idb-font-size-label-large, 0.875rem);
+        font-weight: 600;
+        line-height: var(--idb-line-height-label-large, 1.25rem);
+        letter-spacing: 0 !important;
+        text-align: left;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        user-select: none;
+        background-color: var(--idb-color-alert-info-bg, #F0F4F7) !important;
+        border: 1px solid #007EB6 !important;
+        border-radius: var(--idb-border-radius, 8px);
+        z-index: 1;
+    }
+
+    .field-index-extra .btn-close {
+        flex-shrink: 0;
+        width: 0.75rem;
+        height: 0.75rem;
+        margin: 0;
+        padding: 0;
+        background-size: 0.75rem;
+    }
+}
