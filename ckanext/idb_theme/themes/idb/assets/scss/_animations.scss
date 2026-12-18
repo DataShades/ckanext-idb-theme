@@ -7,3 +7,24 @@
         width: 0%;
     }
 }
+
+@keyframes progress-bar-indeterminate {
+    from {
+        transform: translateX(-100%);
+    }
+
+    to {
+        transform: translateX(250%);
+    }
+}
+
+.progress-bar-indeterminate {
+    width: 40%;
+    animation: progress-bar-indeterminate 2s linear infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+        width: 100%;
+        opacity: 0.5;
+        animation: none;
+    }
+}

@@ -328,6 +328,36 @@
             color: var(--idb-color-alert-warning-icon);
         }
     }
+
+    &--success,
+    &--issue {
+        padding: var(--idb-space-sm) 12px;
+        border: 0;
+    }
+
+    &--success {
+        padding-block: 18px;
+        background: var(--idb-color-alert-success-bg);
+        color: var(--idb-color-alert-success-fg);
+
+        .info-banner__icon {
+            color: var(--idb-color-alert-success-icon);
+
+            svg {
+                width: 20px;
+                height: 20px;
+            }
+        }
+    }
+
+    &--issue {
+        background: var(--idb-color-alert-issue-bg);
+        color: var(--idb-color-alert-issue-fg);
+
+        .info-banner__icon {
+            color: var(--idb-color-alert-issue-icon);
+        }
+    }
 }
 
 
@@ -1258,6 +1288,33 @@
 }
 
 
+.side-card {
+    align-items: stretch;
+    gap: var(--idb-space-sm);
+    color: var(--idb-color-text-default);
+    font-family: var(--idb-font-family), sans-serif;
+    font-size: var(--idb-font-size-label-large);
+    line-height: var(--idb-line-height-label-large);
+    overflow-wrap: anywhere;
+
+    &__header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--idb-space-sm);
+    }
+
+    &__title {
+        margin: 0;
+        color: inherit;
+        font-family: inherit;
+        font-size: var(--idb-font-size-heading-small);
+        line-height: var(--idb-line-height-heading-small);
+        font-weight: 600;
+    }
+}
+
+
 // Details card: labels and values of an item, e.g. the selected resource //////
 
 .details-card {
@@ -1358,6 +1415,12 @@
 
 .add-data {
     .form-layout__aside.add-data__aside {
+        gap: 12px;
+    }
+
+    &__details {
+        display: flex;
+        flex-direction: column;
         gap: 12px;
     }
 

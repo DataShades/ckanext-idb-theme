@@ -382,6 +382,22 @@ The list items have a `data-state`: "pending", "uploading" or "error".
 
 
 {#-
+Side card with a title and any content.
+
+badge - shown at the end of the title line, e.g. a status
+-#}
+{%- macro side_card(content, title, badge=none) -%}
+    <section {{ ui.util.attrs(kwargs, {"class": "form-side-card side-card"}) }}>
+        <div class="side-card__header">
+            <h2 class="side-card__title">{{ title }}</h2>
+            {{ badge if badge }}
+        </div>
+        {{ content }}
+    </section>
+{%- endmacro %}
+
+
+{#-
 Side card with the details of an item, as a list of labels and values.
 
 title      - the heading of the card
