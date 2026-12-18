@@ -16,7 +16,7 @@
     </h1>
 
     {% block form %}
-        {%- call ui.util.call(ui.form, method="POST") -%}
+        {%- call ui.util.call(ui.form, method="POST", attrs={"id": "dataset-edit"}) -%}
             <div class="row">
                 <div class="col-md-5">
                     <div class="form-group control-medium">
@@ -25,7 +25,7 @@
                                 {{ _('Existing User') }}
                             </label>
                             <p>
-                                {{ _('If you wish to add an existing user, search for their username below.') }}
+                                {{ _('If you wish to add an existing user, search for their email address below.') }}
                             </p>
                         {% endif %}
                         <div class="controls">
@@ -34,16 +34,19 @@
                                 <input id="username" name="username" type="text" value="{{ user.name }}"
                                        disabled="True" class="form-control">
                             {% else %}
-                                <input id="username" type="text" name="username" placeholder="{{ _('Username') }}"
-                                       value="" class="control-medium" data-module="autocomplete"
-                                       data-module-source="/api/2/util/user/autocomplete?q=?">
+                                <input id="username" type="text" name="username" placeholder="{{ _('Email address') }}"
+                                       value="" class="form-control" autocomplete="off"
+                                       data-module="iadb-iar-tom-select"
+                                       data-module-source="{{ h.url_for('iadb_iar.collaborator_user_autocomplete', id=pkg_dict.id) }}?q=?"
+                                       data-module-suggestion-label-field="email">
                             {% endif %}
                         </div>
                     </div>
                 </div>
             </div>
 
-            {{ ui.select(name='capacity', label=_('Role'), options=capacities, selected=user_capacity) }}
+            {{ ui.select(name='capacity', label=_('Role'), options=capacities, selected=user_capacity,
+                data={"module": "iadb-iar-tom-select"}) }}
             {%- call ui.util.call(ui.form_actions) -%}
                 {% if user %}
                     {% if h.check_access('package_collaborator_delete', {'id': pkg_dict.id, 'user_id': user.id}) %}
