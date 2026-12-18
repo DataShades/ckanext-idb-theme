@@ -90,11 +90,24 @@
     </div>
 {%- endmacro %}
 
-{%- macro progress(content, value=0, max=100) -%}
+{#
+A progress bar.
+
+content - text inside the bar, "value / max" by default.
+value   - none when it is not known: the bar moves.
+label   - name of the bar for screen readers.
+bar_id  - id of the bar itself: htmx then moves it to a new value instead of jumping.
+
+#}
+{%- macro progress(content, value=0, max=100, label=none, bar_id=none) -%}
     <div {{ ui.util.attrs(kwargs, {"class": "progress"}) }}>
-        <div class="progress-bar" style="width: {{ (value / max) * 100 }}%" role="progressbar" aria-valuenow="{{ value }}" aria-valuemin="0" aria-valuemax="{{ max }}">
+        {%- if value is none %}
+        <div class="progress-bar progress-bar-indeterminate" role="progressbar"{% if label %} aria-label="{{ label }}"{% endif %}>{{ content }}</div>
+        {%- else %}
+        <div{% if bar_id %} id="{{ bar_id }}"{% endif %} class="progress-bar" style="width: {{ (value / max) * 100 }}%" role="progressbar"{% if label %} aria-label="{{ label }}"{% endif %} aria-valuenow="{{ value }}" aria-valuemin="0" aria-valuemax="{{ max }}">
             {%- if content %}{{ content }}{% else %}{{ value }} / {{ max }}{% endif %}
         </div>
+        {%- endif %}
     </div>
 {%- endmacro %}
 
