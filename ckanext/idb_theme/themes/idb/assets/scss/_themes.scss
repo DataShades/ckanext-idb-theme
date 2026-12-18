@@ -182,17 +182,17 @@
     gap: var(--idb-space-md);
     margin-bottom: 28px;
 
-    .home-theme-icon {
-        margin-bottom: auto;
-
-        svg path {
-            fill: var(--idb-color-secondary-60);
-        }
-    }
-
     .home-theme-name {
         margin-top: 20px;
         font-size: 1rem;
+    }
+}
+
+.home-theme-icon {
+    margin-bottom: auto;
+
+    svg path {
+        fill: var(--idb-color-secondary-60);
     }
 }
 
