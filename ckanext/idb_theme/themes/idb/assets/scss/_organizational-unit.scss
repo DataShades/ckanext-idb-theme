@@ -638,8 +638,10 @@
     }
 }
 
-// Members and Datasets cards of the Edit Organizational Unit page
-.organization-panel {
+// Members and Datasets cards of the Edit Organizational Unit page, and the
+// members card of the Edit Data Project page
+.organization-panel,
+.data-project-members {
     display: flex;
     flex-direction: column;
     gap: 1.25rem;
@@ -844,7 +846,8 @@
 // "Add member" search of the members panel: the Tom Select box of the fields
 // of the dataset form (see _dataset-form-fields.scss), with a magnifier in the
 // place of the chevron
-.organization-members {
+.organization-members,
+.data-project-members {
     &__add {
         margin: 0;
     }
