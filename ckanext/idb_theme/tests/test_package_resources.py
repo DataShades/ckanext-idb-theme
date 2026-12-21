@@ -123,8 +123,40 @@ class TestPackageResources:
         assert panel["q"] == "data"
         assert panel["item_count"] == 2
 
-    def test_resource_sort_options_match_highlights(self):
-        assert helpers.idb_theme_resource_sort_options() == helpers.idb_theme_highlights_sort_options()
+    def test_default_sort_uses_resource_order(self, app):
+        pkg = _pkg(
+            "first",
+            "second",
+            "third",
+            first={"position": 2, "last_modified": "2025-01-03T00:00:00"},
+            second={"position": 0, "last_modified": "2025-01-01T00:00:00"},
+            third={"position": 1, "last_modified": "2025-01-02T00:00:00"},
+        )
+        with app.flask_app.test_request_context():
+            panel = helpers.idb_theme_package_resources(pkg, limit=8, offset=0)
+
+        assert panel["sort"] == helpers.RESOURCE_CUSTOM_SORT
+        assert [resource["name"] for resource in panel["resources"]] == ["second", "third", "first"]
+
+    def test_sort_by_custom_order(self, app):
+        pkg = _pkg(
+            "first",
+            "second",
+            "third",
+            first={"position": 2},
+            second={"position": 0},
+            third={"position": 1},
+        )
+        with app.flask_app.test_request_context():
+            panel = helpers.idb_theme_package_resources(pkg, sort="order", limit=8, offset=0)
+
+        assert [resource["name"] for resource in panel["resources"]] == ["second", "third", "first"]
+
+    def test_resource_sort_options_add_custom_order(self):
+        options = helpers.idb_theme_resource_sort_options()
+
+        assert options[0] == {"value": helpers.RESOURCE_CUSTOM_SORT, "label": "Custom order"}
+        assert options[1:] == helpers.idb_theme_highlights_sort_options()
 
     def test_resource_card_includes_format_and_size(self, app):
         pkg = {
