@@ -12,6 +12,7 @@ import ckan.plugins as p
 import ckan.plugins.toolkit as tk
 from ckan import model
 from ckan.common import _
+from ckan.types import Context
 
 from . import config
 
@@ -58,7 +59,9 @@ DATASETS_PER_PAGE_PARAM = "_per_page"
 # Dataset resource list (HTMX panel on the dataset read page).
 RESOURCE_LIMIT_OPTIONS = [4, 8, 12, 24]
 DEFAULT_RESOURCE_LIMIT = RESOURCE_LIMIT_OPTIONS[0]
-DEFAULT_RESOURCE_SORT = DEFAULT_DATASET_SORT
+# The order the user saved with "Reorder resources" comes first by default.
+RESOURCE_CUSTOM_SORT = "order"
+DEFAULT_RESOURCE_SORT = RESOURCE_CUSTOM_SORT
 RESOURCE_SORT_PARAM = "sort"
 RESOURCE_LIMIT_PARAM = "limit"
 RESOURCE_OFFSET_PARAM = "offset"
@@ -429,10 +432,14 @@ def idb_theme_datasets_pagination(item_count: int, options: list[int] | None = N
 def idb_theme_resource_sort_options() -> list[dict[str, str]]:
     """Return the sort options of the dataset resources HTMX panel.
 
-    Reuses the Explore Highlights / Datasets labels and option names, applied
-    to resources of the current dataset.
+    The custom order (the one set with "Reorder resources") comes first and is
+    the default. The rest reuse the Explore Highlights / Datasets labels and
+    option names, applied to resources of the current dataset.
     """
-    return idb_theme_highlights_sort_options()
+    return [
+        {"value": RESOURCE_CUSTOM_SORT, "label": _("Custom order")},
+        *idb_theme_highlights_sort_options(),
+    ]
 
 
 def idb_theme_activity_type_options() -> list[dict[str, str]]:
@@ -769,7 +776,7 @@ def _activity_page_args(activity_type: str | None, limit: int | None, offset: in
 
 def _package_activity_list(package_id: str, activity_type: str, limit: int, offset: int) -> list[dict[str, Any]]:
     """Return one page of the package's activities, as the current user sees them."""
-    context: dict[str, Any] = {"user": tk.current_user.name, "auth_user_obj": tk.current_user}
+    context: Context = {"user": tk.current_user.name, "auth_user_obj": tk.current_user}
     data_dict: dict[str, Any] = {"id": package_id, "limit": limit, "offset": offset}
     if activity_type:
         data_dict["activity_types"] = [activity_type]
@@ -827,7 +834,7 @@ def _package_activity_count(package_id: str, activity_type: str | None = None) -
     except ImportError:
         return 0
 
-    context: dict[str, Any] = {"user": tk.current_user.name, "auth_user_obj": tk.current_user}
+    context: Context = {"user": tk.current_user.name, "auth_user_obj": tk.current_user}
     query = _filter_activitites_from_users(_package_activity_query(package_id))
     if activity_type:
         query = _filter_activitites_from_type(query, include=True, types=[activity_type])
@@ -863,15 +870,23 @@ def _attach_resource_download_counts(
 def _sorted_package_resources(resources: list[dict[str, Any]], sort: str) -> list[dict[str, Any]]:
     """Return a new list of resources sorted by the chosen option.
 
-    Option names match ``idb_theme_highlights_sort_options``:
-    ``data`` (temporal coverage), ``downloads``, ``created``, ``modified``.
+    ``order`` (custom, the saved resource ``position``) is the default. The rest
+    match ``idb_theme_highlights_sort_options``: ``data`` (temporal coverage),
+    ``downloads``, ``created``, ``modified``.
     """
     items = list(resources)
 
     def modified_key(resource: dict[str, Any]) -> str:
         return resource.get("last_modified") or resource.get("metadata_modified") or resource.get("created") or ""
 
-    if sort == "data":
+    if sort == RESOURCE_CUSTOM_SORT:
+        items.sort(
+            key=lambda resource: (
+                resource.get("position") is None,
+                resource.get("position") if resource.get("position") is not None else 0,
+            )
+        )
+    elif sort == "data":
         items.sort(
             key=lambda resource: (
                 _year(resource.get("temporal_end")) or "",
@@ -1206,7 +1221,7 @@ def idb_theme_dataset_card(pkg: dict[str, Any], variant: str = "full") -> dict[s
     tags = _fluent_values(pkg, "tags_translated", lang) or [t["display_name"] for t in pkg.get("tags", [])]
 
     start, end = _year(pkg.get("temporal_start")), _year(pkg.get("temporal_end"))
-    title = tk.h.get_translated(pkg, "title") or pkg.get("title") or pkg.get("name")
+    title = tk.h.get_translated(pkg, "title") or pkg.get("title") or pkg.get("name", "")
     notes = tk.h.get_translated(pkg, "notes") or pkg.get("notes")
 
     marks = _search_marks(pkg, title, notes) if variant == "search" else {}
