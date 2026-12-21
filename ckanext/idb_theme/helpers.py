@@ -5,6 +5,7 @@ import math
 import re
 from typing import Any
 
+import sqlalchemy as sa
 from flask import has_request_context
 from markupsafe import Markup, escape
 
@@ -73,6 +74,8 @@ DEFAULT_ACTIVITY_LIMIT = ACTIVITY_LIMIT_OPTIONS[0]
 ACTIVITY_TYPE_PARAM = "activity_type"
 ACTIVITY_LIMIT_PARAM = "limit"
 ACTIVITY_OFFSET_PARAM = "offset"
+PACKAGE_SNAPSHOT_ACTIVITY_TYPES = ("new package", "changed package", "deleted package")
+RESOURCE_VIEW_ACTIVITY_TYPES = ("new resource view", "changed resource view", "deleted resource view")
 
 # Solr fields of the advanced search dropdowns. The composite search plugin
 # must treat them as keywords (`ckanext.composite_search.plugin.default.keyword_fields`).
@@ -481,12 +484,20 @@ def idb_theme_user_initials(user_ref: str | None) -> str:
     return "?"
 
 
-def idb_theme_activity_item_html(item_html: str | Markup, initials: str) -> Markup:
+def idb_theme_activity_item_html(
+    item_html: str | Markup,
+    initials: str,
+    *,
+    hide_changes: bool = False,
+) -> Markup:
     """Swap the CKAN fa-stack icon for a blue initials avatar.
 
     Leaves the avatar as its own sibling and wraps the remaining ``<li>``
     content in ``.change-history-body`` so the row can use flex centering
-    instead of absolute positioning.
+    instead of absolute positioning. Strips core ``|`` pipe separators inside
+    ``.date`` so timestamp and detail links lay out with flex spacing. When
+    ``hide_changes`` is true, omits the ``Changes`` link for activities that
+    have no earlier package snapshot to diff against.
 
     Works on a plain string so Markup-aware ``replace`` cannot escape the
     injected HTML (that was breaking the change-history list).
@@ -497,8 +508,28 @@ def idb_theme_activity_item_html(item_html: str | Markup, initials: str) -> Mark
     )
     text = re.sub(
         r'<span class="fa-stack fa-lg">.*?</span>\s*',
-        avatar,
+        lambda _: avatar,
         str(item_html),
+        count=1,
+        flags=re.DOTALL,
+    )
+
+    def _clean_date(match: re.Match[str]) -> str:
+        open_tag, body, close_tag = match.groups()
+        if hide_changes:
+            body = re.sub(
+                r'(?:&nbsp;|\s)*\|?(?:&nbsp;|\s)*<a\b[^>]*href="[^"]*/changes/[^"]*"[^>]*>.*?</a>',
+                "",
+                body,
+                flags=re.DOTALL,
+            )
+        body = re.sub(r"(?:&nbsp;|\s)*\|(?:&nbsp;|\s)*(?=<a\b)", "\n", body)
+        return f"{open_tag}{body}{close_tag}"
+
+    text = re.sub(
+        r'(<span class="date"[^>]*>)(.*?)(</span>)',
+        _clean_date,
+        text,
         count=1,
         flags=re.DOTALL,
     )
@@ -510,6 +541,50 @@ def idb_theme_activity_item_html(item_html: str | Markup, initials: str) -> Mark
         flags=re.DOTALL,
     )
     return Markup(text)  # noqa: S704 - CKAN's rendered activity item plus an escaped avatar
+
+
+def idb_theme_activity_earliest_package_timestamp(package_id: str | None) -> datetime.datetime | None:
+    """Return the earliest timestamp of a package-snapshot activity for ``package_id``."""
+    if not package_id or not p.plugin_loaded("activity"):
+        return None
+    try:
+        from ckanext.activity.model.activity import Activity  # noqa: PLC0415
+    except ImportError:
+        return None
+
+    stmt = (
+        sa.select(Activity.timestamp, Activity.data)
+        .where(
+            Activity.object_id == package_id,
+            Activity.activity_type.in_(PACKAGE_SNAPSHOT_ACTIVITY_TYPES),
+        )
+        .order_by(Activity.timestamp.asc())
+    )
+    for timestamp, data in model.Session.execute(stmt):
+        if isinstance(data, dict) and "package" in data:
+            return timestamp
+    return None
+
+
+def idb_theme_activity_has_previous_package(
+    activity: dict[str, Any],
+    earliest_timestamp: datetime.datetime | None,
+) -> bool:
+    """Return True when an earlier package-snapshot activity exists to diff against."""
+    if earliest_timestamp is None:
+        return False
+
+    timestamp = activity.get("timestamp")
+    if not timestamp:
+        return False
+
+    if isinstance(timestamp, str):
+        try:
+            timestamp = datetime.datetime.fromisoformat(timestamp)
+        except ValueError:
+            return False
+
+    return bool(timestamp > earliest_timestamp)
 
 
 def idb_theme_package_activity(
@@ -631,7 +706,12 @@ def idb_theme_package_resources(
     }
 
 
-def idb_theme_resource_card(pkg: dict[str, Any], resource: dict[str, Any]) -> dict[str, Any]:
+def idb_theme_resource_card(
+    pkg: dict[str, Any],
+    resource: dict[str, Any],
+    *,
+    is_activity_archive: bool = False,
+) -> dict[str, Any]:
     """Collect the values displayed on a dataset resource card."""
     title = tk.h.get_translated(resource, "name") or resource.get("name") or resource.get("id")
     description = tk.h.get_translated(resource, "description") or resource.get("description") or ""
@@ -651,7 +731,7 @@ def idb_theme_resource_card(pkg: dict[str, Any], resource: dict[str, Any]) -> di
         id=pkg["name"],
         resource_id=resource["id"],
     )
-    download_url = _resource_download_url(pkg, resource)
+    download_url = _resource_download_url(pkg, resource, is_activity_archive=is_activity_archive)
     downloads = resource.get("num_downloads")
     if downloads is None:
         stamped = _attach_resource_download_counts([resource], pkg.get("id"))
@@ -695,24 +775,65 @@ def idb_theme_sibling_resources(pkg: dict[str, Any], current_resource_id: str | 
     }
 
 
-def _resource_download_url(pkg: dict[str, Any], resource: dict[str, Any]) -> str | None:
+def idb_theme_can_read_resource(resource: Any, *, is_activity_archive: bool = False) -> bool:
+    """Return whether the current user can open or download a resource.
+
+    Checks ``resource_show`` when the resource exists in the database so current
+    embargoes and role restrictions apply to live and archived views alike.
+    When an archived resource has been purged from the database, fall back to
+    sysadmin access or a non-empty (unredacted) URL.
+    """
+    if not has_request_context():
+        return True
+
+    is_archive = bool(is_activity_archive) or (
+        tk.request.endpoint in ("activity.resource_history", "iadb_iar.resource_history")
+    )
+    resource_id = resource.get("id") if isinstance(resource, dict) else getattr(resource, "id", None)
+    if not resource_id:
+        return not is_archive
+
+    if model.Resource.get(resource_id) is not None:
+        return idb_theme_check_access("resource_show", {"id": resource_id})
+
+    if not is_archive:
+        return True
+
+    url = resource.get("url") if isinstance(resource, dict) else getattr(resource, "url", None)
+    return idb_theme_check_access("sysadmin") or (bool(url.strip()) if isinstance(url, str) else False)
+
+
+def _resource_download_url(
+    pkg: dict[str, Any],
+    resource: dict[str, Any],
+    *,
+    is_activity_archive: bool = False,
+) -> str | None:
     """Return the download or external URL for a resource."""
+    resource_id = resource.get("id")
+    if not resource_id or not idb_theme_can_read_resource(resource, is_activity_archive=is_activity_archive):
+        return None
+
+    raw_url = resource.get("url")
+    url = raw_url.strip() if isinstance(raw_url, str) else ""
+
     if resource.get("url_type") == "tabledesigner":
         # a dynamic table has no file: its data is the DataStore, which serves the dump
         if resource.get("datastore_active") and tk.h.plugin_loaded("datastore"):
-            return tk.h.url_for("datastore.dump", resource_id=resource["id"])
+            return tk.h.url_for("datastore.dump", resource_id=resource_id)
         return None
 
     if resource.get("url_type") == "upload":
-        filename = (resource.get("url") or "").rsplit("/", 1)[-1] or None
+        if not url:
+            return None
+        filename = url.rsplit("/", 1)[-1] or None
         return tk.h.url_for(
             f"{pkg['type']}_resource.download",
             id=pkg["name"],
-            resource_id=resource["id"],
+            resource_id=resource_id,
             filename=filename,
         )
 
-    url = resource.get("url")
     return url if url and tk.h.is_url(url) else None
 
 
@@ -821,11 +942,22 @@ def _filter_package_resources(resources: list[dict[str, Any]], q: str) -> list[d
     return matched
 
 
+def _is_visible_resource_view_data(data: Any, readable: dict[str | None, bool]) -> bool:
+    """Return True when the resource referenced by a resource-view activity is readable."""
+    resource_id = data.get("resource_id") if isinstance(data, dict) else None
+    if resource_id not in readable:
+        readable[resource_id] = bool(resource_id) and idb_theme_can_read_resource(
+            {"id": resource_id}, is_activity_archive=True
+        )
+    return readable[resource_id]
+
+
 def _package_activity_count(package_id: str, activity_type: str | None = None) -> int:
-    """Return the number of public activities about a package."""
+    """Return the number of visible activities about a package."""
     try:
         from ckanext.activity.logic.action import _get_user_permission_labels  # noqa: PLC0415
         from ckanext.activity.model.activity import (  # noqa: PLC0415
+            Activity,
             _filter_activities_by_permission_labels,
             _filter_activitites_from_type,
             _filter_activitites_from_users,
@@ -839,7 +971,15 @@ def _package_activity_count(package_id: str, activity_type: str | None = None) -
     if activity_type:
         query = _filter_activitites_from_type(query, include=True, types=[activity_type])
     query = _filter_activities_by_permission_labels(query, _get_user_permission_labels(context))
-    return int(query.count())
+
+    if activity_type and activity_type not in RESOURCE_VIEW_ACTIVITY_TYPES:
+        return int(query.count())
+
+    non_view_count = int(query.filter(~Activity.activity_type.in_(RESOURCE_VIEW_ACTIVITY_TYPES)).count())
+    readable: dict[str | None, bool] = {}
+    view_rows = query.with_entities(Activity.data).filter(Activity.activity_type.in_(RESOURCE_VIEW_ACTIVITY_TYPES))
+    visible_view_count = sum(1 for (data,) in view_rows if _is_visible_resource_view_data(data, readable))
+    return non_view_count + visible_view_count
 
 
 def _attach_resource_download_counts(
@@ -1408,15 +1548,15 @@ def _date(value: str | None) -> str:
 
 
 def idb_theme_check_access(action: str, data_dict: dict[str, Any] | None = None) -> bool:
-    """Like ``h.check_access``, but unknown auth functions return False.
+    """Like ``h.check_access``, but unknown auth functions or missing objects return False.
 
     ``h.check_access`` only catches ``NotAuthorized``. When the theme is
-    deployed ahead of an extension that registers ``action``, CKAN raises
-    ``ValueError: Authorization function not found`` and the page 500s.
+    deployed ahead of an extension that registers ``action``, or when an object
+    is missing, CKAN raises ``ValueError`` / ``ObjectNotFound`` and the page 500s.
     """
     try:
         return bool(tk.h.check_access(action, data_dict or {}))
-    except ValueError:
+    except (ValueError, tk.ObjectNotFound):
         return False
 
 

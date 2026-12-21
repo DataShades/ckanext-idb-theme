@@ -12,18 +12,28 @@ Example:
 {% snippet "package/snippets/resource_item.html", res=resource, pkg=pkg, can_edit=True, url_is_edit=False %}
 
 #}
+{% set is_archive = is_activity_archive if is_activity_archive is defined else false %}
 {% set url_action = pkg.type ~ ('_resource.edit' if url_is_edit and can_edit else '_resource.read') %}
-{% set url = url or h.url_for(url_action, id=pkg.name, resource_id=res.id) %}
+{% set can_read_resource = h.idb_theme_can_read_resource(res, is_activity_archive=is_archive) %}
+{% set can_link_title = can_read_resource or (url_is_edit and can_edit) %}
+{% set url = url or (h.url_for(url_action, id=pkg.name, resource_id=res.id) if can_link_title else none) %}
 
 <li class="resource-item d-flex flex-column" data-id="{{ res.id }}">
     <div>
         {% block resource_item_title %}
             {% set name_or_id = res.name or res.id %}
 
-            <a class="heading" href="{{ url }}" aria-label="{{ _('Navigate to resource: {name_or_id}').format(name_or_id=name_or_id)}}">
-                {{ h.resource_display_name(res) | truncate(50) }}
-                <span class="format-label" property="dc:format" data-format="{{ res.format.lower() or 'data' }}">{{ h.get_translated(res, 'format') }}</span>
-            </a>
+            {% if can_link_title and url %}
+                <a class="heading" href="{{ url }}" aria-label="{{ _('Navigate to resource: {name_or_id}').format(name_or_id=name_or_id)}}">
+                    {{ h.resource_display_name(res) | truncate(50) }}
+                    <span class="format-label" property="dc:format" data-format="{{ (res.format or '').lower() or 'data' }}">{{ h.get_translated(res, 'format') }}</span>
+                </a>
+            {% else %}
+                <span class="heading">
+                    {{ h.resource_display_name(res) | truncate(50) }}
+                    <span class="format-label" property="dc:format" data-format="{{ (res.format or '').lower() or 'data' }}">{{ h.get_translated(res, 'format') }}</span>
+                </span>
+            {% endif %}
         {% endblock %}
 
         {% block resource_item_description %}
@@ -36,12 +46,12 @@ Example:
     </div>
 
     {% block resource_item_explore %}
-        {% if not url_is_edit %}
+        {% if not url_is_edit and can_read_resource %}
             <div class="d-flex flex-wrap flex-row gap-1">
                 {% block resource_item_explore_links %}
                     {% block explore_view %}
                         {%- call ui.util.call(ui.button, href=url) -%}
-                            {% if res.has_views %}
+                            {% if res.has_views and not is_archive %}
                                 {{ ui.icon("eye") }}
                                 {{ _('Preview') }}
                             {% else %}

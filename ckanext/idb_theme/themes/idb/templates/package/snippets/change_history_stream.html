@@ -1,10 +1,11 @@
 {#
 Activity list for the change-history offcanvas. Reuses core activity item
-snippets but never shows "View this version" / "Changes" links (Card.svg).
-Actor avatars are blue circles with initials from fullname (or name).
+snippets and shows "View this version" / "Changes" links when the user has
+activity detail access. Actor avatars are blue circles with initials from
+fullname (or name).
 
 activity_stream - package_activity_list results
-id              - package name or id
+id              - package id or name
 
 #}
 {% macro actor(activity) %}
@@ -12,10 +13,10 @@ id              - package name or id
 {% endmacro %}
 
 {% macro dataset(activity) %}
-  {% set dataset_type = activity.data.package.type or 'dataset' %}
+  {% set dataset_type = (activity.data.package.type if activity.data and activity.data.package else none) or 'dataset' %}
   <span class="dataset">
     <a href="{{ h.url_for(dataset_type ~ '.read', id=activity.object_id) }}">
-      {{ activity.data.package.title if activity.data.package else _("unknown") }}
+      {{ activity.data.package.title if activity.data and activity.data.package else _("unknown") }}
     </a>
   </span>
 {% endmacro %}
@@ -39,14 +40,29 @@ id              - package name or id
   </span>
 {% endmacro %}
 
+{% set can_show_activity_detail = (
+  h.idb_theme_check_access('activity_list', {'id': id, 'include_data': True, 'object_type': 'package'})
+  if id else false
+) %}
+{% set package_object_id = activity_stream[0].object_id if activity_stream and activity_stream[0].object_id else id %}
+{% set earliest_package_ts = (
+  h.idb_theme_activity_earliest_package_timestamp(package_object_id)
+  if can_show_activity_detail else none
+) %}
+
 <ul class="activity">
   {% for activity in activity_stream %}
     {% set initials = h.idb_theme_user_initials(activity.user_id) %}
+    {% set hide_changes = (
+      can_show_activity_detail
+      and activity.activity_type == 'changed package'
+      and not h.idb_theme_activity_has_previous_package(activity, earliest_package_ts)
+    ) %}
     {% set item %}
       {%- snippet "snippets/activities/{}.html".format(activity.activity_type.replace(' ', '_')),
         "snippets/activities/fallback.html",
         activity=activity,
-        can_show_activity_detail=false,
+        can_show_activity_detail=can_show_activity_detail,
         ah={
           "actor": actor,
           "dataset": dataset,
@@ -57,6 +73,6 @@ id              - package name or id
         id=id
       -%}
     {% endset %}
-    {{ h.idb_theme_activity_item_html(item, initials) }}
+    {{ h.idb_theme_activity_item_html(item, initials, hide_changes=hide_changes) }}
   {% endfor %}
 </ul>

@@ -73,6 +73,7 @@
     
     {%- set additional_info_panel_id = "package-additional-info" -%}
     {%- set change_history_panel_id = "package-change-history" -%}
+    {%- set show_change_history = h.plugin_loaded('activity') and h.idb_theme_check_access('package_activity_list', {'id': pkg.id}) -%}
 
     {%- set schema = schema or h.scheming_get_dataset_schema(dataset_type) -%}
     <div class="dataset-panel-actions d-flex flex-wrap align-items-center gap-3 mb-5">
@@ -83,7 +84,7 @@
             svg="info-circle",
             icon_end=true
         ) }}
-        {% if h.plugin_loaded('activity') %}
+        {% if show_change_history %}
             {{ ui.offcanvas_handle(
                 _('Change history'),
                 id=change_history_panel_id,
@@ -111,7 +112,7 @@
         }
     %}
 
-    {% if h.plugin_loaded('activity') %}
+    {% if show_change_history %}
         {% snippet "snippets/offcanvas_panel.html",
             id=change_history_panel_id,
             title=_('Change history'),

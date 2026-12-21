@@ -21,16 +21,21 @@ Example:
         {% if resources %}
             {%- call ui.util.call(ui.resource_list, attrs={"class": list_class} if list_class else {}) -%}
                 {% block resource_list_inner %}
-                    {% set can_edit = can_edit or h.check_access('package_update', {'id':pkg.id }) %}
+                    {% set is_archive = is_activity_archive if is_activity_archive is defined else false %}
+                    {% set activity_id = request.view_args.get('activity_id') if request is defined and request.view_args else none %}
+                    {% set can_edit = false if is_archive else (can_edit or h.check_access('package_update', {'id':pkg.id })) %}
                     {% for resource in resources %}
-                        {{ ui.resource(resource=resource, package=pkg, can_edit=can_edit) }}
+                        {% set can_read = h.idb_theme_can_read_resource(resource, is_activity_archive=is_archive) %}
+                        {% set resource_url = h.url_for('activity.resource_history', id=pkg.id, resource_id=resource.id, activity_id=activity_id) if (is_archive and activity_id and can_read) else none %}
+                        {{ ui.resource(resource=resource, package=pkg, can_edit=can_edit, url=resource_url, is_activity_archive=is_archive) }}
                     {% endfor %}
                 {% endblock %}
             {%- endcall %}
         {% else %}
             {% block resource_list_empty %}
+                {% set is_archive = is_activity_archive if is_activity_archive is defined else false %}
                 {%- call ui.util.call(ui.empty) -%}
-                    {% if h.check_access('resource_create', {'package_id': pkg['id']}) %}
+                    {% if not is_archive and h.check_access('resource_create', {'package_id': pkg['id']}) %}
 
                         {% trans url=h.url_for(pkg.type ~ '_resource.new', id=pkg.name) %}This dataset has no data, <a href="{{ url }}">why not add some?</a>{% endtrans %}
 
