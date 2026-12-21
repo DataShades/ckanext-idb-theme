@@ -3,6 +3,7 @@ from __future__ import annotations
 import datetime
 import math
 import re
+from collections.abc import Hashable
 from typing import Any
 
 import sqlalchemy as sa
@@ -1503,14 +1504,32 @@ def _unmarked(text: str) -> str:
     return text.replace(HIGHLIGHT_START, "").replace(HIGHLIGHT_END, "")
 
 
-def _fluent_values(pkg: dict[str, Any], field_name: str, lang: str) -> list[str]:
+def _fluent_values(pkg: dict[str, Any], field_name: str, lang: str) -> list[Any]:
     """Get the list of values of a (fluent) multi-value field."""
     value = pkg.get(field_name)
     if isinstance(value, dict):
-        value = value.get(lang) or value.get("en")
+        value = value.get(lang) or value.get(lang.split("_", 1)[0]) or value.get("en")
     if isinstance(value, str):
         value = [v.strip() for v in value.split(",") if v.strip()]
     return value or []
+
+
+def _vocab_item_label(item: Any, labels: dict[str, Any], lang: str) -> str:
+    """Resolve one vocabulary value (choice ID string or API ``{"id", "label"}`` dict)."""
+    if isinstance(item, dict):
+        item_id = item.get("id") or item.get("value")
+        if isinstance(item_id, Hashable) and item_id in labels:
+            return tk.h.scheming_language_text(labels[item_id], lang)
+        raw_label = item.get("label")
+        if isinstance(raw_label, dict) and raw_label:
+            base_lang = lang.split("_", 1)[0] if lang else ""
+            if lang and lang not in raw_label and base_lang in raw_label:
+                return str(raw_label[base_lang])
+            return tk.h.scheming_language_text(raw_label, lang)
+        return str(raw_label or item_id or "")
+    if isinstance(item, Hashable) and item in labels:
+        return tk.h.scheming_language_text(labels[item], lang)
+    return tk.h.scheming_language_text(item, lang) if isinstance(item, str | dict) else str(item or "")
 
 
 def _vocab_labels(pkg: dict[str, Any], field_name: str, lang: str) -> list[str]:
@@ -1521,7 +1540,7 @@ def _vocab_labels(pkg: dict[str, Any], field_name: str, lang: str) -> list[str]:
 
     choices = _field_choices(pkg.get("type") or "dataset", field_name)
     labels = {c["value"]: c.get("label", c["value"]) for c in choices}
-    return [tk.h.scheming_language_text(labels.get(v, v), lang) for v in value]
+    return [_vocab_item_label(v, labels, lang) for v in value]
 
 
 def _field_choices(dataset_type: str, field_name: str) -> list[dict[str, Any]]:
