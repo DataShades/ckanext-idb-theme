@@ -366,3 +366,44 @@ class TestPackageHistoryPages:
         assert f"/dataset/{dataset['id']}/resources/{resource['id']}/history/{activity_id}" in page
         assert "Data Dictionary" not in page
         assert "DataStore" not in page
+
+    def test_dataset_card_handles_api_shaped_vocabulary_dicts_in_archive_snapshots(self, app, monkeypatch):
+        """Old activity snapshots saved via API store vocabulary fields as lists of {id, label} dicts."""
+        monkeypatch.setattr(
+            helpers,
+            "_field_choices",
+            lambda _dataset_type, field_name: (
+                [{"value": "INS", "label": {"en": "Institutional", "es": "Institucional"}}]
+                if field_name == "gov_category"
+                else [{"value": "t1", "label": {"en": "Education", "es": "Educacion"}}]
+            ),
+        )
+        snapshot = {
+            "id": "pkg-1",
+            "name": "api-snapshot-demo",
+            "type": "dataset",
+            "title": "API Snapshot",
+            "notes": "",
+            "gov_category": [{"id": "INS", "label": {"en": "Institutional", "pt": "Institucional"}}],
+            "theme": [
+                {"id": "t1", "label": {"en": "Education"}},
+                {"id": "legacy-code", "label": {"en": "Legacy Theme", "pt": "Tema Legado"}},
+                {"id": "empty-label-code", "label": {}},
+            ],
+            "unitResponsible": [{"id": "u1", "label": {"en": "Unit A"}}],
+            "spatial_coverage": [{"id": "c1", "label": {"en": "Peru"}}],
+            "resources": [],
+            "tags": [],
+        }
+
+        with app.flask_app.test_request_context("/"):
+            card = helpers.idb_theme_dataset_card(snapshot)
+
+        assert card["governance"] == "Institutional"
+        assert card["themes"] == ["Education", "Legacy Theme", "empty-label-code"]
+        assert card["units"] == ["Unit A"]
+        assert card["countries"] == ["Peru"]
+
+        with app.flask_app.test_request_context("/", environ_base={"CKAN_LANG": "pt_BR"}):
+            pt_labels = helpers._vocab_labels(snapshot, "theme", "pt_BR")
+        assert "Tema Legado" in pt_labels
