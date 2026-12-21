@@ -133,6 +133,27 @@
             font-size: var(--idb-font-size-label);
             line-height: var(--idb-line-height-label);
         }
+
+        .btn-outline-danger {
+            --bs-btn-color: var(--idb-color-button-danger);
+            --bs-btn-bg: #{$white};
+            --bs-btn-border-color: var(--idb-color-button-stroke-border);
+            --bs-btn-hover-color: var(--idb-color-button-danger);
+            --bs-btn-hover-bg: color-mix(in srgb, var(--idb-color-button-danger) 8%, transparent);
+            --bs-btn-hover-border-color: var(--idb-color-button-stroke-border);
+            --bs-btn-active-color: var(--idb-color-button-danger);
+            --bs-btn-active-bg: color-mix(in srgb, var(--idb-color-button-danger) 8%, transparent);
+            --bs-btn-active-border-color: var(--idb-color-button-stroke-border);
+            gap: $spacer-1;
+            height: 2.5rem;
+
+            svg {
+                width: $spacer-3;
+                height: $spacer-3;
+                padding: $spacer-1;
+                box-sizing: border-box;
+            }
+        }
     }
 
     @include media-breakpoint-down(md) {
