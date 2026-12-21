@@ -267,7 +267,7 @@ It's a focusable span, not a <button>: a button can't sit inside a <label>.
 {%- endmacro %}
 
 {%- macro select(content, selected, options) -%}
-    {%- set selected_values = selected if selected is not string and selected is iterable else [selected or ""] %}
+    {%- set selected_values = selected if selected is not string and selected is iterable else [selected if selected is defined and selected is not none else ""] -%}
     {%- call ui.util.call(ui.select_box, content, selected=selected, options=options or [], **kwargs) -%}
         {%- for option in (options or []) %}
             {%- if option is string %}
