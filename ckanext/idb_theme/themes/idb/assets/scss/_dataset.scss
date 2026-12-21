@@ -1088,7 +1088,7 @@
             color: var(--idb-color-text-default);
             font-size: var(--idb-font-size-label-large);
             line-height: var(--idb-line-height-label-large);
-            font-weight: 500;
+            font-weight: 600;
         }
 
         .form-select {
@@ -1107,7 +1107,7 @@
 
     .activity .item {
         @include panel-row;
-        padding: 0.25rem 0.75rem;
+        padding: 0.75rem;
 
         &:first-child {
             border-top: 0;
@@ -1122,9 +1122,9 @@
             height: 2rem;
             border-radius: 50%;
             background: var(--idb-color-link-default);
-            color: #fff;
+            color: var(--idb-color-on-primary);
             font-size: 1rem;
-            font-weight: 700;
+            font-weight: 400;
             line-height: 1;
             letter-spacing: 0.02em;
             text-transform: uppercase;
@@ -1142,24 +1142,35 @@
         a {
             color: var(--idb-color-link-default);
             font-weight: 600;
-            text-decoration: none;
-
-            &:hover {
-                text-decoration: underline;
-            }
+            text-decoration: underline;
         }
 
         .date {
-            display: block;
-            margin-top: 0.35rem;
-            color: var(--idb-color-on-surface-muted, #5c5a5a);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            column-gap: 2.5rem;
+            row-gap: 0.25rem;
+            margin-top: 0.5rem;
+            color: var(--idb-color-text-muted);
             font-size: var(--idb-font-size-label);
+            font-weight: 600;
             line-height: var(--idb-line-height-label);
+
+            a {
+                font-family: var(--idb-font-family-inter), var(--idb-font-family), sans-serif;
+                font-weight: 700;
+                text-decoration: none;
+
+                &:hover {
+                    text-decoration: underline;
+                }
+            }
         }
     }
 
     .change-history-empty {
-        color: var(--idb-color-on-surface-muted);
+        color: var(--idb-color-text-muted);
         font-size: var(--idb-font-size-label-large);
     }
 

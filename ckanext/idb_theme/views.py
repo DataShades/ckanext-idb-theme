@@ -179,13 +179,19 @@ def resource_dictionary_download(id: str, resource_id: str) -> Response:
 @bp.get("/dataset/<id>/activity")
 def package_activity(id: str) -> str:
     """Render the HTMX change-history panel for a dataset."""
+    context: types.Context = {"user": current_user.name, "auth_user_obj": current_user}
     try:
-        pkg = tk.get_action("package_show")(
-            {"user": current_user.name, "auth_user_obj": current_user},
-            {"id": id},
-        )
+        pkg = tk.get_action("package_show")(context, {"id": id})
     except (tk.ObjectNotFound, tk.NotAuthorized):
         tk.abort(404, tk._("Dataset not found"))
+
+    if plugin_loaded("activity"):
+        try:
+            tk.check_access("package_activity_list", tk.fresh_context(context), {"id": pkg["id"]})
+        except tk.ObjectNotFound:
+            tk.abort(404, tk._("Dataset not found"))
+        except tk.NotAuthorized:
+            tk.abort(403, tk._("Not authorized to view dataset activity"))
 
     return tk.render(
         "package/snippets/change_history_panel.html",

@@ -218,3 +218,66 @@ def test_dynamic_table_without_data_has_no_download(app):
         card = helpers.idb_theme_resource_card(pkg, resource)
 
     assert card["download_url"] is None
+
+
+@pytest.mark.ckan_config("ckan.plugins", f"{THEME_PLUGINS} datastore")
+@pytest.mark.usefixtures("with_plugins")
+def test_upload_with_redacted_url_has_no_download(app):
+    """An upload resource whose URL is empty or whitespace must not expose a download link."""
+    pkg = {"type": "dataset", "name": "demo-dataset"}
+    for url in ("", "   "):
+        resource = {"id": "res-upload", "name": "Secret", "url_type": "upload", "url": url}
+        with app.flask_app.test_request_context():
+            card = helpers.idb_theme_resource_card(pkg, resource)
+        assert card["download_url"] is None
+
+
+@pytest.mark.ckan_config("ckan.plugins", f"{THEME_PLUGINS} datastore")
+@pytest.mark.usefixtures("with_plugins")
+def test_purged_dynamic_table_in_archive_has_no_download(app):
+    """A purged table designer resource in an archive must not expose a DataStore dump link."""
+    pkg = {"type": "dataset", "name": "demo-dataset"}
+    resource = {
+        "id": "purged-table-id",
+        "name": "Purged Table",
+        "url_type": "tabledesigner",
+        "url": "",
+        "datastore_active": True,
+    }
+
+    with app.flask_app.test_request_context():
+        card = helpers.idb_theme_resource_card(pkg, resource, is_activity_archive=True)
+
+    assert card["download_url"] is None
+
+
+@pytest.mark.ckan_config("ckan.plugins", f"{THEME_PLUGINS} datastore")
+@pytest.mark.usefixtures("with_plugins")
+@pytest.mark.parametrize(
+    ("url_type", "url", "datastore_active"),
+    [
+        ("tabledesigner", "", True),
+        ("upload", "https://example.org/secret.csv", False),
+        ("", "https://example.org/external.csv", False),
+    ],
+)
+def test_resource_hides_download_when_resource_show_denied(
+    app, clean_db, monkeypatch, url_type, url, datastore_active
+):
+    """Any DB resource denied by resource_show must not expose a download link."""
+    from ckan.tests import factories
+
+    dataset = factories.Dataset()
+    resource = factories.Resource(
+        package_id=dataset["id"],
+        name="Restricted Resource",
+        url_type=url_type,
+        url=url,
+        datastore_active=datastore_active,
+    )
+    monkeypatch.setattr(helpers.tk.h, "check_access", lambda action, data_dict=None: action != "resource_show")
+
+    with app.flask_app.test_request_context():
+        card = helpers.idb_theme_resource_card(dataset, resource)
+
+    assert card["download_url"] is None

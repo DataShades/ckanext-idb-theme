@@ -12,8 +12,10 @@ Example:
 {% snippet "package/snippets/resources.html", pkg=pkg, active=res.id %}
 
 #}
+{% set is_archive = is_activity_archive if is_activity_archive is defined else false %}
+{% set activity_id = request.view_args.get('activity_id') if request is defined and request.view_args else none %}
 {% set resources = pkg.resources or [] %}
-{% set can_edit = pkg.id and h.check_access('package_update', {'id':pkg.id }) %}
+{% set can_edit = false if is_archive else (pkg.id and h.check_access('package_update', {'id':pkg.id })) %}
 
 {% if pkg %}
     {% block resources %}
@@ -31,12 +33,13 @@ Example:
                         {% block resources_list %}
                             <ul class="list-group">
                                 {% for resource in resources %}
-                                    {% set url = h.url_for('%s_resource.read' % pkg.type, id=pkg.name, resource_id=resource.id) %}
+                                    {% set can_read_resource = h.idb_theme_can_read_resource(resource, is_activity_archive=is_archive) %}
                                     <li class="list-group-item d-flex justify-content-between position-relative {{ 'active' if active == resource.id  }}">
 
-                                        {% if active == resource.id %}
+                                        {% if active == resource.id or not can_read_resource %}
                                             <span class="flex-fill" aria-label="{{ h.resource_display_name(resource) }}">{{ h.resource_display_name(resource)|truncate(25) }}</span>
                                         {% else %}
+                                            {% set url = h.url_for('activity.resource_history', id=pkg.id, resource_id=resource.id, activity_id=activity_id) if (is_archive and activity_id) else h.url_for('%s_resource.read' % pkg.type, id=pkg.name, resource_id=resource.id) %}
                                             <a class="flex-fill" href="{{ url }}" aria-label="{{ _('Navigate to resource: {name}').format(name=h.resource_display_name(resource)) }}">{{ h.resource_display_name(resource)|truncate(25) }}</a>
                                         {% endif %}
 
@@ -62,7 +65,7 @@ Example:
 
                     {% endif %}
 
-                    {% if can_edit and not is_activity_archive and not no_new_res %}
+                    {% if can_edit and not no_new_res %}
                         <div class="module-content add-new-res">
                             {{ ui.button(_('Add new resource'), href=h.url_for(pkg.type ~ '_resource.new', id=pkg.name), style="secondary", size="sm", icon="plus") }}
                         </div>

@@ -1,9 +1,10 @@
 {% extends "package/base.html" %}
 
 {# `pkg` is the Package ORM; `package` / `pkg_dict` is the dict from package_show. #}
+{% set is_archive = (is_activity_archive if is_activity_archive is defined else false) or (request is defined and request.endpoint in ('activity.resource_history', 'iadb_iar.resource_history')) %}
 {% set res = resource %}
 {% set pkg_dict = package %}
-{% set card = h.idb_theme_resource_card(pkg_dict, res) %}
+{% set card = h.idb_theme_resource_card(pkg_dict, res, is_activity_archive=is_archive) %}
 
 {%- set PAGE_LAYOUT | trim -%}
 {%- block page_layout -%}
@@ -78,7 +79,7 @@
 
                 {% block resource_actions %}
                     {%- set data_dictionary_panel_id = "resource-data-dictionary" -%}
-                    {%- set data_dictionary = h.datastore_dictionary(res.id) if res.datastore_active and h.plugin_loaded('datastore') else [] -%}
+                    {%- set data_dictionary = h.datastore_dictionary(res.id) if (not is_archive and res.datastore_active and h.plugin_loaded('datastore')) else [] -%}
                     <div class="resource-page-actions d-flex flex-wrap align-items-center gap-3 mb-20">
                         {% if card.download_url %}
                             {{ ui.button(
@@ -91,7 +92,7 @@
                                 _extra_class="fs-5 resource-url-analytics"
                             ) }}
                         {% endif %}
-                        {% if current_resource_view %}
+                        {% if not is_archive and current_resource_view %}
                             {{ ui.button(
                                 _('Fullscreen'),
                                 href=h.url_for(pkg_dict.type ~ '_resource.view', id=pkg_dict.name, resource_id=res.id, view_id=current_resource_view.id, qualified=true),
@@ -125,17 +126,21 @@
                                 _extra_class="fs-5"
                             ) }}
                         {% endif %}
-                        {% block resource_actions_extra %}{% endblock %}
-                        {% if h.check_access('package_update', {'id': pkg.id }) %}
-                            {{ ui.button(
-                                _('Manage'),
-                                href=h.url_for(pkg.type ~ '_resource.edit', id=pkg.name, resource_id=res.id),
-                                style="outline-primary",
-                                svg="edit",
-                                icon_end=true,
-                                _extra_class="fs-5"
-                            ) }}
+                        {% if not is_archive %}
+                            {% block resource_actions_extra %}{% endblock %}
                         {% endif %}
+                        {% block action_manage %}
+                            {% if not is_archive and h.check_access('package_update', {'id': pkg.id }) %}
+                                {{ ui.button(
+                                    _('Manage'),
+                                    href=h.url_for(pkg.type ~ '_resource.edit', id=pkg.name, resource_id=res.id),
+                                    style="outline-primary",
+                                    svg="edit",
+                                    icon_end=true,
+                                    _extra_class="fs-5"
+                                ) }}
+                            {% endif %}
+                        {% endblock action_manage %}
                     </div>
                     {% if data_dictionary %}
                         {% snippet "snippets/offcanvas_panel.html",
@@ -155,7 +160,9 @@
                             )
                         %}
                     {% endif %}
-                    {% block resource_actions_panels %}{% endblock %}
+                    {% if not is_archive %}
+                        {% block resource_actions_panels %}{% endblock %}
+                    {% endif %}
                 {% endblock %}
 
                 {% block resource_format_tip %}

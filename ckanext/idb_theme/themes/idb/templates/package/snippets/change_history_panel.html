@@ -38,7 +38,7 @@ Example:
     {% if panel.activities %}
         {% snippet 'package/snippets/change_history_stream.html',
             activity_stream=panel.activities,
-            id=pkg.name or pkg.id %}
+            id=pkg.id or pkg.name %}
     {% else %}
         <p class="change-history-empty mb-0">
             {% if panel.activity_type %}
