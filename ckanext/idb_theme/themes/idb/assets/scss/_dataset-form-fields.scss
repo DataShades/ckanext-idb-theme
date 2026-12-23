@@ -10,8 +10,9 @@
 
 // the resource form has no id of its own: its `resource-form` module (as in
 // _forms.scss); the "Add member" search of the organization and data project
-// pages sits outside its form, so the form around it is listed too
-:is(#dataset-edit, #organization-edit, [data-module~="resource-form"], .organization-members__add, .data-project-members__add) {
+// pages sits outside its form, so the form around it is listed too;
+// `.idb-form-fields` lets standalone fields (e.g. in modals) opt in cleanly
+:is(#dataset-edit, #organization-edit, [data-module~="resource-form"], .organization-members__add, .data-project-members__add, .idb-form-fields) {
     // Text inputs, textareas and dropdowns ////////////////////////////////////
 
     .form-control,
