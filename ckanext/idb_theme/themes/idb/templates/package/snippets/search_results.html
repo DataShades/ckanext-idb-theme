@@ -35,6 +35,9 @@
     </div>
 
     {% block page_pagination %}
-        {{ ui.pagination(page=page.page, total=page.last_page, url_generator=page._url_generator, hx={"boost": "true"}) }}
+        {#- the page size of the search is the first "Items per page" option, not
+            ckan.datasets_per_page, so the Page object last page cannot be used -#}
+        {%- set pagination = h.idb_theme_datasets_pagination(page.item_count) -%}
+        {{ ui.pagination(page=pagination.page, total=pagination.last_page, url_generator=page._url_generator, hx={"boost": "true"}) }}
     {% endblock %}
 </section>
