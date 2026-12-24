@@ -733,6 +733,8 @@ def idb_theme_resource_card(
         resource_id=resource["id"],
     )
     download_url = _resource_download_url(pkg, resource, is_activity_archive=is_activity_archive)
+    # files of this site are downloaded in place; only links to other sites need a new tab
+    download_external = bool(download_url) and (resource.get("url_type") or "") not in _DOWNLOAD_URL_TYPES
     downloads = resource.get("num_downloads")
     if downloads is None:
         stamped = _attach_resource_download_counts([resource], pkg.get("id"))
@@ -750,6 +752,7 @@ def idb_theme_resource_card(
         "size": size_label,
         "preview_url": preview_url,
         "download_url": download_url,
+        "download_external": download_external,
         "format_tip": _resource_format_tip(fmt),
         "created": resource.get("created"),
         "last_modified": resource.get("last_modified") or resource.get("metadata_modified"),
@@ -802,6 +805,10 @@ def idb_theme_can_read_resource(resource: Any, *, is_activity_archive: bool = Fa
 
     url = resource.get("url") if isinstance(resource, dict) else getattr(resource, "url", None)
     return idb_theme_check_access("sysadmin") or (bool(url.strip()) if isinstance(url, str) else False)
+
+
+# Resource URL types with a Download link of this site; the rest point to other sites
+_DOWNLOAD_URL_TYPES = frozenset({"upload", "tabledesigner", "tabledesigner-ro"})
 
 
 def _resource_download_url(

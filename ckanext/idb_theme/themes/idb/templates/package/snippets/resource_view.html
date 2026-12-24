@@ -28,7 +28,9 @@
                     </p>
                     <p id="data-view-error" class="collapse"></p>
                     <p>
-                        <a href="{{ resource.url }}" class="btn btn-secondary btn-lg resource-url-analytics" target="_blank" rel="noreferrer">
+                        {# files of this site are downloaded in place; only links to other sites need a new tab #}
+                        {%- set open_external = (resource.url_type or '') not in ('upload', 'tabledesigner', 'tabledesigner-ro') -%}
+                        <a href="{{ resource.url }}" class="btn btn-secondary btn-lg resource-url-analytics"{% if open_external %} target="_blank" rel="noreferrer"{% endif %}>
                             <i class="fa fa-lg fa-arrow-circle-down"></i>
                             {{ _('Download resource') }}
                         </a>

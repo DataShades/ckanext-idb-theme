@@ -62,7 +62,9 @@ Example:
                     {% endblock explore_view %}
 
                     {% if res.url and h.is_url(res.url) %}
-                        {%- call ui.util.call(ui.button, href=res.url, blank=true, _extra_class="resource-url-analytics") -%}
+                        {# files of this site are downloaded in place; only links to other sites need a new tab #}
+                        {%- set open_external = (res.url_type or '') not in ('upload', 'tabledesigner', 'tabledesigner-ro') -%}
+                        {%- call ui.util.call(ui.button, href=res.url, blank=open_external, _extra_class="resource-url-analytics") -%}
                             {% if res.has_views or res.url_type == 'upload' %}
                                 {{ ui.icon("arrow-circle-down") }}
                                 {{ _('Download') }}
