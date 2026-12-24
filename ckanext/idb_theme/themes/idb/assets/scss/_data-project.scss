@@ -285,7 +285,7 @@
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
-            color: var(--idb-color-text-default);
+            color: var(--idb-color-text-primary);
             font-size: var(--idb-font-size-label);
         }
     }
@@ -295,6 +295,21 @@
         @include media-breakpoint-down(sm) {
             gap: var(--idb-space-sm) !important;
         }
+    }
+}
+
+.data-project-members {
+    padding: 1.25rem $spacer;
+    gap: 1.125rem;
+
+    #data-project-members-title {
+        font-size: var(--idb-font-size-text);
+        margin-bottom: 1.125rem !important;
+    }
+
+    .tabulator-footer {
+        padding-top: $spacer !important;
+        padding-bottom: $spacer !important;
     }
 }
 
