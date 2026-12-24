@@ -209,6 +209,34 @@ def test_dynamic_table_downloads_from_the_datastore(app):
 
 @pytest.mark.ckan_config("ckan.plugins", f"{THEME_PLUGINS} datastore")
 @pytest.mark.usefixtures("with_plugins")
+@pytest.mark.parametrize(
+    ("url_type", "url", "external"),
+    [
+        ("upload", "https://example.org/table.csv", False),
+        ("tabledesigner", "", False),
+        ("", "https://example.org/external.csv", True),
+    ],
+)
+def test_only_a_link_download_opens_in_a_new_tab(app, url_type, url, external):
+    """The Download of a file of this site opens in place; only a link to another site needs a tab."""
+    pkg = {"type": "dataset", "name": "demo-dataset"}
+    resource = {
+        "id": "res-1",
+        "name": "Table",
+        "url_type": url_type,
+        "url": url,
+        "datastore_active": True,
+    }
+
+    with app.flask_app.test_request_context():
+        card = helpers.idb_theme_resource_card(pkg, resource)
+
+    assert card["download_url"]
+    assert card["download_external"] is external
+
+
+@pytest.mark.ckan_config("ckan.plugins", f"{THEME_PLUGINS} datastore")
+@pytest.mark.usefixtures("with_plugins")
 def test_dynamic_table_without_data_has_no_download(app):
     """A table designer resource without data has nothing to download."""
     pkg = {"type": "dataset", "name": "demo-dataset"}
