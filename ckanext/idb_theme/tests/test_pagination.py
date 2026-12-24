@@ -132,6 +132,32 @@ def test_datasets_page_shows_the_results_of_its_pages(app):
     assert "No datasets match your search" not in page
 
 
+@pytest.mark.ckan_config("ckan.plugins", THEME_PLUGINS)
+@pytest.mark.ckan_config("ckan.ui.theme", "idb")
+@pytest.mark.ckan_config("ckan.datasets_per_page", 8)
+@pytest.mark.usefixtures("with_plugins", "clean_db", "clean_index", "small_pages")
+def test_group_page_pagination_uses_the_page_size_of_the_search(app):
+    """The group page searches with the first page-size option.
+
+    Not with ckan.datasets_per_page, so its pagination must show all of its pages.
+    """
+    group = factories.Group()
+    names = []
+
+    for _ in range(5):
+        dataset = factories.Dataset(groups=[{"name": group["name"]}])
+        names.append(dataset["name"])
+
+    first = app.get(f"/group/{group['name']}").get_data(as_text=True)
+
+    assert "pagination-wrapper" in first
+    assert "page=2" in first
+
+    page = app.get(f"/group/{group['name']}?page=2").get_data(as_text=True)
+
+    assert set(_datasets_on(page, names)) == set(names) - set(_datasets_on(first, names))
+
+
 @pytest.fixture
 def small_pages(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(helpers, "DATASETS_PER_PAGE_OPTIONS", [PER_PAGE, 8])

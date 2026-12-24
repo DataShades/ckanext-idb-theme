@@ -424,6 +424,8 @@ def idb_theme_datasets_pagination(item_count: int, options: list[int] | None = N
         "per_page": per_page,
         "per_page_options": options,
         "item_count": item_count,
+        "page": page,
+        "last_page": last_page,
         "first_item": min((page - 1) * per_page + 1, item_count),
         "last_item": min(page * per_page, item_count),
         "first_url": url(1) if page > 1 else None,
