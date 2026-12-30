@@ -1,0 +1,17 @@
+{% set activity = activity_diff.activities[1] %}
+{% set changes = h.compare_pkg_dicts(activity_diff.activities[0].data.package, activity_diff.activities[1].data.package, activity_diff.activities[0].id) %}
+
+<div class="change-item">
+    <span class="change-history-avatar" aria-hidden="true">{{ h.idb_theme_user_initials(activity.user_id) }}</span>
+    <div class="change-item__body">
+        {{ ui.datetime(activity.timestamp, relative=true, with_hours=true, attrs={"class": "change-item__time", "title": h.render_datetime(activity.timestamp, with_hours=True, with_seconds=True)}, aria={"label": h.render_datetime(activity.timestamp, with_hours=True, with_seconds=True)}) }}
+        <p class="change-item__summary">
+            {% trans actor=h.linked_user(activity.user_id) %}{{ actor }} updated the dataset:{% endtrans %}
+        </p>
+        <ul class="change-item__changes">
+            {% for change in changes %}
+                {% snippet "snippets/changes/{}.html".format(change.type), change=change, pkg_dict=pkg_dict, dataset_type=activity_diff.activities[1].data.package.type %}
+            {% endfor %}
+        </ul>
+    </div>
+</div>
