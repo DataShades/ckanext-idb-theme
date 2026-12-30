@@ -13,26 +13,35 @@ ckan.module('metadata-button', function(jQuery) {
     },
 
     initialize: function () {
+      this._showText = this.el.attr("data-show-text") || (this.el.is("input") ? this.el.val() : this.el.text());
+      this._hideText = this.el.attr("data-hide-text") || this._showText;
+
       // Watch for our button to be clicked.
       this.el.on('click', jQuery.proxy(this._onClick, this));
     },
 
     _onClick: function(event) {
-      console.log("PRESSED THE BUTTON");
       var div = document.getElementById("metadata_diff");
-      if (div.style.display === "none") {
+      if (!div) {
+        return;
+      }
+      var isHidden = div.hidden || div.style.display === "none";
+      if (isHidden) {
+        div.hidden = false;
         div.style.display = "block";
       }
       else {
+        div.hidden = true;
         div.style.display = "none";
       }
-      var btn = document.getElementById("metadata_button");
-      if (btn.value === "Show metadata diff") {
-        btn.value = "Hide metadata diff";
+      var label = isHidden ? this._hideText : this._showText;
+      if (this.el.is("input")) {
+        this.el.val(label);
       }
       else {
-        btn.value = "Show metadata diff";
+        this.el.text(label);
       }
+      this.el.attr("aria-expanded", isHidden ? "true" : "false");
     }
   }
 });

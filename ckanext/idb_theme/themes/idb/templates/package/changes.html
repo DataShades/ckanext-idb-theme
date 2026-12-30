@@ -1,0 +1,60 @@
+{% extends "package/base.html" %}
+
+{% block subtitle -%}
+    {{ ui.subtitle_item(_('Changes')) }}
+    {{- super() }}
+{%- endblock %}
+
+{% block breadcrumb_content_selected %}{% endblock %}
+
+{% block breadcrumb_content -%}
+    {{ super() }}
+    {{- ui.breadcrumb(_('Changes'), href=h.url_for('activity.package_changes', id=activity_diffs[0].activities[1].id), active=true) }}
+{%- endblock %}
+
+{% block maintag %}<div class="main changes-page">{% endblock %}
+
+{% block secondary %}{% endblock %}
+
+{% block primary_content %}
+    {{ ui.heading(_('Changes'), level=1, attrs={"class": "changes-page__title"}) }}
+    <p class="changes-page__subtitle">{{ _('Compare versions of this dataset and see what was updated.') }}</p>
+
+    <div class="form-page-toolbar changes-page__back-bar">
+        {{ ui.button(_('Back'), href=h.url_for(pkg_dict.type ~ '.read', id=pkg_dict.name), svg="arrow-back", attrs={"class": "btn btn-primary-text changes-page__back-link"}) }}
+    </div>
+
+    <section class="changes-page__card">
+        {{ ui.heading(_('Compare versions'), level=2, attrs={"class": "changes-page__card-title"}) }}
+        <p class="changes-page__card-subtitle">{{ _('Choose two versions of this dataset to see what changed.') }}</p>
+
+        {% set select_list1 = h.activity_list_select(pkg_activity_list, activity_diffs[-1].activities[0].id) %}
+        {% set select_list2 = h.activity_list_select(pkg_activity_list, activity_diffs[0].activities[1].id) %}
+
+        {% call ui.util.call(ui.form, method='get', action=h.url_for('activity.package_changes_multiple'), attrs={'id': 'range_form', 'class': 'changes-page__form'}, data={'module': 'select-switch'}) %}
+            <input type="hidden" name="current_old_id" value="{{ activity_diffs[-1].activities[0].id }}">
+            <input type="hidden" name="current_new_id" value="{{ activity_diffs[0].activities[1].id }}">
+
+            {% call ui.util.call(ui.select_box, name='old_id', id='old_id', label=_('From'), data={'module': 'idb-select'}) %}
+                {{ select_list1[1:]|join }}
+            {% endcall %}
+            {% call ui.util.call(ui.select_box, name='new_id', id='new_id', label=_('To'), data={'module': 'idb-select'}) %}
+                {{ select_list2|join }}
+            {% endcall %}
+        {% endcall %}
+
+    {% for i in range(activity_diffs|length) %}
+        <div class="changes-page__item">
+            {% snippet "package/snippets/change_item.html", activity_diff=activity_diffs[i], pkg_dict=pkg_dict %}
+            {% if i == 0 %}
+                {{ ui.button(_('Show metadata changes'), type='button', attrs={'class': 'btn btn-outline-primary changes-page__metadata-toggle', 'id': 'metadata_button'}, data={'module': 'metadata-button', 'show-text': _('Show metadata changes'), 'hide-text': _('Hide metadata changes')}, aria={'expanded': 'false', 'controls': 'metadata_diff'}) }}
+                <div id="metadata_diff" class="changes-diff" hidden>
+                    {% block package_changes_diff %}
+                        {{ activity_diffs[0]['diff']|safe }}
+                    {% endblock %}
+                </div>
+            {% endif %}
+        </div>
+    {% endfor %}
+    </section>
+{% endblock %}

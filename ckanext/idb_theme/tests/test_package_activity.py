@@ -322,6 +322,34 @@ class TestPackageActivity:
         assert f"/dataset/{pkg['id']}/resources/{hidden_res['id']}/history/{activity_id}" not in html
         assert "Edit resource" not in html
 
+    @pytest.mark.usefixtures("activity_db")
+    def test_changes_page_renders_back_form_and_metadata_toggle(self, app):
+        sysadmin = factories.SysadminWithToken()
+        context = {"user": sysadmin["name"]}
+        dataset = factories.Dataset(title="Changes Page Demo", user=sysadmin)
+        call_action("package_patch", context, id=dataset["id"], title="Changes Page Demo v2")
+        activities = call_action("package_activity_list", context, id=dataset["id"])
+        changed = next(item for item in activities if item["activity_type"] == "changed package")
+
+        html = app.get(
+            f"/dataset/changes/{changed['id']}",
+            headers={"Authorization": sysadmin["token"]},
+        ).body
+
+        assert "changes-page__back-link" in html
+        assert f'href="/dataset/{dataset["name"]}"' in html
+        assert "form-page-toolbar" in html
+        assert 'id="range_form"' in html
+        assert 'data-module="select-switch"' in html
+        assert 'name="old_id"' in html
+        assert 'name="new_id"' in html
+        assert 'data-module="idb-select"' in html
+        assert 'id="metadata_button"' in html
+        assert 'data-module="metadata-button"' in html
+        assert 'aria-expanded="false"' in html
+        assert "change-item" in html
+        assert "updated the dataset:" in html
+
 
 @pytest.mark.ckan_config("ckan.plugins", f"scheming_datasets {THEME_PLUGINS}")
 @pytest.mark.ckan_config("scheming.dataset_schemas", "ckanext.scheming:ckan_dataset.yaml")

@@ -1080,6 +1080,23 @@
     gap: 0.25rem;
 }
 
+.change-history-avatar {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: var(--idb-color-link-default);
+    color: var(--idb-color-on-primary);
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+
 .change-history-panel {
     .change-history-filter {
         max-width: 20rem;
@@ -1111,23 +1128,6 @@
 
         &:first-child {
             border-top: 0;
-        }
-
-        .change-history-avatar {
-            flex: 0 0 auto;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 2rem;
-            height: 2rem;
-            border-radius: 50%;
-            background: var(--idb-color-link-default);
-            color: var(--idb-color-on-primary);
-            font-size: 1rem;
-            font-weight: 400;
-            line-height: 1;
-            letter-spacing: 0.02em;
-            text-transform: uppercase;
         }
 
         .change-history-body {
