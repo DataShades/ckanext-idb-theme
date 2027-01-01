@@ -326,3 +326,213 @@
     padding-top: 0;
     border-top: 0;
 }
+
+
+// "Add Dataset" modal on a Data Project page /////////////////////////////////
+
+.data-project-add-datasets-modal {
+    .modal-body {
+        padding-bottom: 0;
+        color: var(--idb-color-text-muted);
+        font-family: var(--idb-font-family), sans-serif;
+    }
+
+    .modal-footer {
+        padding: 20px 24px 16px;
+    }
+}
+
+.data-project-add-datasets {
+    &__intro {
+        margin: 0 0 20px;
+        font-size: var(--idb-font-size-label-large);
+        line-height: var(--idb-line-height-label-large);
+    }
+
+    &__search {
+        position: relative;
+        margin-bottom: 20px;
+
+        .form-control {
+            height: 58px;
+            padding-block: 16px;
+            padding-inline: 13px 80px;
+            border: 1px solid var(--idb-color-outline);
+            border-radius: var(--idb-border-radius-sm);
+            background-color: var(--idb-color-on-primary);
+            color: var(--idb-color-text-default);
+            font-family: var(--idb-font-family), sans-serif;
+            font-size: var(--idb-font-size-text);
+            line-height: var(--idb-line-height-text);
+
+            &::placeholder {
+                color: $gray-500;
+                opacity: 1;
+            }
+
+            &:focus {
+                border-color: $input-focus-border-color;
+            }
+
+            &:disabled {
+                background-color: $input-disabled-bg;
+                border-color: $input-disabled-border-color;
+            }
+
+            &::-webkit-search-cancel-button {
+                -webkit-appearance: none;
+                appearance: none;
+            }
+        }
+    }
+
+    &__clear {
+        --bs-btn-padding-x: 0;
+        --bs-btn-padding-y: 0;
+        --bs-btn-border-width: 0;
+        --bs-btn-border-radius: var(--idb-border-radius-sm);
+        --bs-btn-bg: transparent;
+        --bs-btn-border-color: transparent;
+        --bs-btn-color: var(--idb-color-text-subtle);
+        --bs-btn-hover-bg: transparent;
+        --bs-btn-hover-border-color: transparent;
+        --bs-btn-hover-color: var(--idb-color-text-primary);
+        --bs-btn-active-bg: transparent;
+        --bs-btn-active-border-color: transparent;
+        --bs-btn-active-color: var(--idb-color-text-primary);
+        --bs-btn-font-size: var(--idb-font-size-label-large);
+        position: absolute;
+        top: 50%;
+        // 32px hit target centered on Figma's 57px end offset (search icon ends at 41px)
+        inset-inline-end: 41px;
+        width: 32px;
+        height: 32px;
+        transform: translateY(-50%);
+        line-height: 1;
+        text-decoration: none;
+
+        &:hover,
+        &:focus-visible,
+        &:active {
+            color: var(--bs-btn-hover-color);
+            background-color: transparent;
+            text-decoration: none;
+        }
+    }
+
+    &__search-icon {
+        position: absolute;
+        top: 50%;
+        inset-inline-end: 25px;
+        transform: translateY(-50%);
+        color: $brand-500;
+        font-size: var(--idb-font-size-text);
+        line-height: 1;
+        pointer-events: none;
+    }
+
+    &__load-error:not([hidden]) {
+        display: flex;
+        justify-content: center;
+        padding: 4px 0 12px;
+    }
+
+    &__loading:not([hidden]) {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 160px;
+        color: var(--idb-color-button-flat-background);
+    }
+
+    &__list {
+        max-height: min(570px, 50vh);
+        overflow-y: auto;
+    }
+
+    &__row.form-check {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 70px;
+        margin: 0;
+        padding: 15px 12px;
+        border-bottom: 1px solid var(--idb-color-border-subtle);
+
+        .form-check-input {
+            float: none;
+            flex: 0 0 auto;
+            width: 16px;
+            height: 16px;
+            margin: 0;
+            border: 1px solid var(--idb-color-button-stroke-border);
+            border-radius: var(--idb-border-radius-sm);
+            cursor: pointer;
+
+            &:focus {
+                border-color: $input-focus-border-color;
+            }
+
+            @include idb-checkbox-checked;
+
+            &:disabled {
+                cursor: default;
+
+                ~ .form-check-label {
+                    opacity: 1;
+                    cursor: default;
+                }
+            }
+        }
+
+        .form-check-label {
+            display: flex;
+            flex: 1 1 auto;
+            flex-direction: column;
+            min-width: 0;
+            font-family: var(--idb-font-family-inter), sans-serif;
+            font-size: var(--idb-font-size-label-large);
+            font-weight: var(--idb-font-weight);
+            line-height: var(--idb-line-height-label-large);
+            cursor: pointer;
+        }
+    }
+
+    &__title {
+        color: var(--idb-color-text-default);
+        overflow-wrap: anywhere;
+
+        strong {
+            font-weight: $font-weight-bold;
+        }
+    }
+
+    &__org {
+        color: var(--idb-color-text-muted);
+        overflow-wrap: anywhere;
+
+        strong {
+            font-weight: $font-weight-bold;
+        }
+    }
+
+    &__empty:not([hidden]) {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        // 20px search margin + 40px top = 60px; 40px bottom + 20px footer top = 60px (Figma)
+        padding: 40px 0;
+
+        .search-empty {
+            margin: 0 auto;
+        }
+
+        .search-empty-image {
+            max-width: 240px;
+        }
+
+        .search-empty-text:last-child {
+            margin-bottom: 0;
+        }
+    }
+}

@@ -98,7 +98,7 @@
     {%- include "macros/idb/snippets/search_form.html" -%}
 {%- endmacro %}
 
-{%- macro search_empty(title, text, image=none) -%}
+{%- macro search_empty(content=none, title=none, text=none, image=none, text_attrs=none) -%}
     <div {{ ui.util.attrs(kwargs, {"class": "search-empty"}) }}>
         {%- if image %}
             <img class="search-empty-image" src="{{ image }}" alt="">
@@ -108,8 +108,13 @@
         {%- if title %}
             <h3 class="search-empty-title">{{ title }}</h3>
         {%- endif %}
-        {%- if text %}
-            <p class="search-empty-text">{{ text }}</p>
+        {%- if text or text_attrs %}
+            <p {{ ui.util.attrs({"attrs": text_attrs.copy() if text_attrs else {}}, {"class": "search-empty-text"}) }}>{{ text or "" }}</p>
+        {%- endif %}
+        {%- if content %}
+            {{ content }}
+        {%- elif caller %}
+            {{ caller() }}
         {%- endif %}
     </div>
 {%- endmacro %}

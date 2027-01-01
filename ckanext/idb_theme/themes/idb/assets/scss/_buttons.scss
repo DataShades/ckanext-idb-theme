@@ -41,6 +41,10 @@
     --bs-btn-active-color: #{$white};
     --bs-btn-active-bg: var(--idb-color-button-flat-background-hover);
     --bs-btn-active-border-color: var(--idb-color-button-flat-background-hover);
+    --bs-btn-disabled-color: var(--idb-color-text-disabled);
+    --bs-btn-disabled-bg: var(--idb-color-interaction-disabled);
+    --bs-btn-disabled-border-color: var(--idb-color-interaction-disabled);
+    --bs-btn-disabled-opacity: 1;
 }
 
 .btn-outline-primary {

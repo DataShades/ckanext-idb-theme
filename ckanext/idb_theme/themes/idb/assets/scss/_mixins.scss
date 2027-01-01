@@ -73,6 +73,22 @@
     }
 }
 
+@mixin idb-checkbox-checked {
+    &:checked {
+        --bs-form-check-bg-image: #{$idb-checkbox-check-icon};
+        border-color: var(--idb-color-button-flat-background);
+        background-color: var(--idb-color-button-flat-background);
+        background-origin: border-box;
+    }
+
+    &:disabled:checked {
+        --bs-form-check-bg-image: #{$idb-checkbox-check-icon-disabled};
+        border-color: var(--idb-color-border-default);
+        background-color: var(--idb-color-interaction-disabled);
+        opacity: 1;
+    }
+}
+
 @mixin simple-item {
     font-size: 12px;
     line-height: math.div(14em,12);
